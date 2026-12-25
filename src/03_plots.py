@@ -128,6 +128,7 @@ def plot_distribution_and_time(
     df: pd.DataFrame,
     out_dir: Path,
     config: dict[str, Any] | None = None,
+    full_train_df: pd.DataFrame | None = None,
 ) -> list[dict[str, str]]:
     """Vẽ 8 biểu đồ EDA thuộc 3 nhóm: Phân bố (01–02), Quan hệ (03–04), Theo nhóm/Thời gian & Tương tác (05–08).
 
@@ -248,7 +249,9 @@ def plot_distribution_and_time(
     )
     axes[0].axvline(np.log10(legit_amt.median()), color=COLOR_LEGIT, linestyle="--", linewidth=1.6)
     axes[0].axvline(np.log10(fraud_amt.median()), color=COLOR_FRAUD, linestyle="--", linewidth=1.6)
-    axes[0].set_title(f"Mật độ & KDE của log10(amt) (KS={ks_stat:.3f}, p={ks_p:.1e})")
+    p_ks_str = "< 1e-300" if ks_p == 0.0 else f"= {ks_p:.1e}"
+    p_mw_str = "< 1e-300" if mw_p == 0.0 else f"= {mw_p:.1e}"
+    axes[0].set_title(f"Mật độ & KDE của log10(amt) (KS={ks_stat:.3f}, p {p_ks_str})")
     axes[0].set_xlabel("log10(Số tiền giao dịch, USD)")
     axes[0].set_ylabel("Mật độ xác suất")
     axes[0].legend(title="Nhãn giao dịch", loc="upper right")
@@ -269,7 +272,7 @@ def plot_distribution_and_time(
         legend=False,
         ax=axes[1],
     )
-    axes[1].set_title(f"Boxenplot phân tầng log10(amt) (Mann–Whitney p={mw_p:.1e})")
+    axes[1].set_title(f"Boxenplot phân tầng log10(amt) (Mann–Whitney p {p_mw_str})")
     axes[1].set_xlabel("Nhãn giao dịch")
     axes[1].set_ylabel("log10(Số tiền giao dịch, USD)")
 
@@ -288,7 +291,7 @@ def plot_distribution_and_time(
             "comment": (
                 f"Số tiền gian lận có trung vị {fraud_amt.median():,.2f} USD (Q75 = {fraud_amt.quantile(0.75):,.2f} USD), "
                 f"cao gấp {fraud_amt.median() / max(1e-6, legit_amt.median()):.1f} lần giao dịch hợp lệ "
-                f"(trung vị {legit_amt.median():,.2f} USD; kiểm định KS = {ks_stat:.3f}, Mann–Whitney p = {mw_p:.1e}). "
+                f"(trung vị {legit_amt.median():,.2f} USD; kiểm định KS = {ks_stat:.3f}, Mann–Whitney p {p_mw_str}). "
                 "Đuôi phân bố bên phải chứa mật độ gian lận rất cao, khẳng định tuyệt đối không xóa ngoại lai amt theo IQR."
             ),
         }
@@ -645,7 +648,9 @@ def plot_distribution_and_time(
     # ==================================================================
     # BIỂU ĐỒ 8 (Theo thời gian / Concept Drift): Xu hướng theo tháng & vùng chia Train/Val
     # ==================================================================
-    ts_df = data[[time_col, target_col]].dropna().copy()
+    # Ưu tiên dùng toàn bộ fraudTrain (data/clean/train.parquet) để hiển thị trọn vẹn mốc cắt 80/20 khớp với TV2
+    timeline_src = _ensure_eda_columns(full_train_df, cfg) if full_train_df is not None else data
+    ts_df = timeline_src[[time_col, target_col]].dropna().copy()
     ts_df["year_month"] = ts_df[time_col].dt.to_period("M").astype(str)
     monthly = (
         ts_df.groupby("year_month")[target_col]
@@ -675,8 +680,8 @@ def plot_distribution_and_time(
 
     if cutoff_str in monthly.index:
         cut_idx = list(monthly.index).index(cutoff_str)
-        ax1.axvline(cut_idx - 0.5, color=COLOR_ACCENT, linestyle="--", linewidth=2.0, label=f"Mốc chia đề xuất ({cutoff_ts.strftime('%Y-%m-%d')})")
-        ax1.axvspan(cut_idx - 0.5, len(monthly) - 0.5, color=COLOR_ACCENT, alpha=0.10, label="Vùng Validation đề xuất (20% cuối)")
+        ax1.axvline(cut_idx - 0.5, color=COLOR_ACCENT, linestyle="--", linewidth=2.0, label=f"Mốc chia Train/Val ({cutoff_ts.strftime('%Y-%m-%d')})")
+        ax1.axvspan(cut_idx - 0.5, len(monthly) - 0.5, color=COLOR_ACCENT, alpha=0.10, label="Vùng Validation (20% cuối fraudTrain)")
 
     l1, lb1 = ax1.get_legend_handles_labels()
     l2, lb2 = ax2.get_legend_handles_labels()
@@ -689,9 +694,9 @@ def plot_distribution_and_time(
             "group": "Theo nhóm / Thời gian",
             "question": "Dữ liệu có biến động mùa vụ / trôi dạt phân phối theo thời gian không và nên đặt mốc chia Train/Val ở đâu?",
             "comment": (
-                f"Dữ liệu trải qua {len(monthly)} tháng ({monthly.index[0]} đến {monthly.index[-1]}), "
+                f"Toàn bộ fraudTrain trải qua {len(monthly)} tháng ({monthly.index[0]} đến {monthly.index[-1]}), "
                 f"tỷ lệ gian lận biến động từ {monthly['rate_pct'].min():.2f}% đến {monthly['rate_pct'].max():.2f}%. "
-                f"Mốc chia thời gian quanh {cutoff_ts.strftime('%Y-%m-%d')} tách riêng 20% giai đoạn cuối làm Validation giúp đánh giá khả năng khái quát hóa theo thời gian mà không rò rỉ tương lai."
+                f"Mốc chia thời gian tại {cutoff_ts.strftime('%Y-%m-%d')} tách 80% đầu làm Train và 20% cuối làm Validation (khớp pipeline TV2), bảo toàn thứ tự thời gian và tránh rò rỉ tương lai."
             ),
         }
     )
@@ -973,7 +978,11 @@ def plot_model_results(
     return notes
 
 
-def write_chart_commentary(notes: list[dict[str, str]], out_path: Path) -> None:
+def write_chart_commentary(
+    notes: list[dict[str, str]],
+    out_path: Path,
+    pending_model_charts: bool = False,
+) -> None:
     """Ghi tệp report/nhan_xet_bieu_do.md hoàn toàn từ số liệu thực tế đã tính."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     lines = [
@@ -992,6 +1001,20 @@ def write_chart_commentary(notes: list[dict[str, str]], out_path: Path) -> None:
                 f"| {idx} | `outputs/figures/{item['file']}` | {item['group']} | "
                 f"{item['question']} | {item['comment']} |"
             )
+    if pending_model_charts:
+        lines.extend(
+            [
+                "",
+                "## Các biểu đồ Nhóm 4 (Kết quả mô hình) — Chờ đầu ra TV4",
+                "",
+                "> **Trạng thái:** Chưa chạy biểu đồ `09`–`12` vì chưa có `outputs/tables/metrics.csv` và `outputs/tables/predictions.parquet` từ TV4 (`src/05_models.py`, `src/06_eval.py`). Khi TV4 hoàn thành, chỉ cần chạy lại `python -m src.03_plots` để tự động bổ sung nhận xét từ số liệu thật.",
+                "",
+                "- `09_model_comparison_metrics.png`: So sánh hiệu năng các mô hình theo PR-AUC, ROC-AUC, F1, Recall, Precision.",
+                "- `10_model_pr_roc_curves.png`: Đường cong PR (kèm mốc Prevalence) và đường cong ROC.",
+                "- `11_model_confusion_matrix.png`: Ma trận nhầm lẫn của mô hình tốt nhất (số tuyệt đối + % chuẩn hóa theo hàng).",
+                "- `12_model_threshold_calibration.png`: Độ nhạy Precision/Recall/F1 theo ngưỡng quyết định & đường cong hiệu chuẩn xác suất.",
+            ]
+        )
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -1031,8 +1054,14 @@ def main() -> None:
             "  Vui lòng đặt fraudTrain.csv vào data/raw/ và chạy 01_clean.py / 02_features.py trước."
         )
     else:
+        clean_full_train_path = resolve_path(config["paths"]["clean_dir"]) / "train.parquet"
+        full_train_df = (
+            pd.read_parquet(clean_full_train_path, columns=[config["data"]["time_col"], config["data"]["target_col"]])
+            if clean_full_train_path.exists()
+            else None
+        )
         print(f"[03_plots] Đang vẽ 8 biểu đồ EDA (nhóm 1–3) từ: {source_info}")
-        all_notes.extend(plot_distribution_and_time(train_df, figures_dir, config))
+        all_notes.extend(plot_distribution_and_time(train_df, figures_dir, config, full_train_df=full_train_df))
 
     # 2. Vẽ nhóm 4 (4 biểu đồ kết quả mô hình từ TV4)
     metrics_path = tables_dir / "metrics.csv"
@@ -1048,9 +1077,10 @@ def main() -> None:
             "Khi TV4 hoàn thành, chạy lại `python -m src.03_plots` để bổ sung biểu đồ 09–12."
         )
 
+    pending_model = not metrics_path.exists()
     if all_notes:
         commentary_path = report_dir / "nhan_xet_bieu_do.md"
-        write_chart_commentary(all_notes, commentary_path)
+        write_chart_commentary(all_notes, commentary_path, pending_model_charts=pending_model)
         print(f"[03_plots] Hoàn tất! Đã sinh {len(all_notes)} biểu đồ vào {figures_dir} và ghi {commentary_path}.")
 
 
