@@ -1,10 +1,9 @@
-# Báo cáo & Slide thuyết trình (`report/`)
+# Thư mục Báo cáo & Slide (`report/`)
 
-Thư mục lưu tài liệu báo cáo học phần và slide trình bày của nhóm.
+Phụ trách tổng hợp: **Ngô Văn Thắng (TV1)** — agent `bao-cao`.
 
-## TODO cấu trúc nội dung đề xuất
-1. Đặt vấn đề & đặc thù mất cân bằng dữ liệu gian lận thẻ.
-2. Phân tích dữ liệu khám phá (EDA) và mốc chia thời gian chống rò rỉ.
-3. Thiết kế đặc trưng (hành vi, khoảng cách địa lý, vận tốc, đồ thị thẻ–merchant).
-4. So sánh đối chứng: Hệ luật nghiệp vụ (`04_rules.py`) vs ML Baseline vs LightGBM/XGBoost (`05_models.py`).
-5. Phân tích ngưỡng quyết định, chi phí nghiệp vụ và minh họa demo Streamlit.
+## Danh mục sản phẩm dự kiến (theo `PHAN_CONG.md`)
+- `report/bao_cao.docx` và `report/bao_cao.pdf`: Báo cáo 20–30 trang theo cấu trúc đề (KTHP 004759 & Học máy nâng cao).
+- `report/slide.pptx`: Slide thuyết trình 10–12 trang.
+- `report/nhan_xet_bieu_do.md`: Nhận xét 1–2 câu dựa trên số liệu thật cho từng biểu đồ (TV3 - Nguyễn Ngọc Bình).
+- `report/phan_tich_loi.md`: Phân tích ca bỏ sót (FN) và cảnh báo nhầm (FP) (TV4 - Tạ Huy Hoàng).

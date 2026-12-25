@@ -1,4 +1,8 @@
-"""TV3 — Bước 3: Trực quan hóa dữ liệu khám phá (EDA) và kết quả mô hình."""
+"""TV3 (Nguyễn Ngọc Bình) — Agent `truc-quan-hoa`: Vẽ biểu đồ khám phá và kết quả mô hình.
+
+Sản phẩm: src/03_plots.py, outputs/figures/*.png, report/nhan_xet_bieu_do.md.
+Yêu cầu: Ít nhất 8 biểu đồ thuộc 4 loại (phân bố, quan hệ, theo nhóm/thời gian, kết quả mô hình).
+"""
 
 from __future__ import annotations
 
@@ -10,25 +14,25 @@ import pandas as pd
 from src.utils import ensure_dirs, load_config, resolve_path
 
 
-def plot_class_balance(df: pd.DataFrame, target_col: str, out_path: Path) -> None:
-    """Vẽ biểu đồ tỷ lệ mất cân bằng giữa giao dịch hợp lệ và gian lận."""
-    # TODO: Dùng matplotlib/seaborn vẽ và lưu vào outputs/figures/class_balance.png.
-    raise NotImplementedError("TODO (TV3): Triển khai plot_class_balance.")
+def plot_distribution_and_time(df: pd.DataFrame, out_dir: Path) -> None:
+    """Vẽ biểu đồ phân bố, quan hệ và biến động theo nhóm/thời gian (có tiêu đề, nhãn trục, đơn vị, chú giải)."""
+    # TODO (Nguyễn Ngọc Bình): Sinh các biểu đồ EDA trên tập train và lưu ra outputs/figures/*.png.
+    raise NotImplementedError("TODO (TV3 - Nguyễn Ngọc Bình): Triển khai plot_distribution_and_time.")
 
 
-def plot_fraud_patterns(df: pd.DataFrame, config: dict[str, Any], out_dir: Path) -> None:
-    """Vẽ các biểu đồ tỷ lệ gian lận theo giờ, category và phân phối số tiền."""
-    # TODO: Xuất các biểu đồ phục vụ phân tích EDA và báo cáo.
-    raise NotImplementedError("TODO (TV3): Triển khai plot_fraud_patterns.")
+def plot_model_results(metrics_df: pd.DataFrame, out_dir: Path) -> None:
+    """Vẽ biểu đồ kết quả mô hình (PR curve, ROC curve, ma trận nhầm lẫn, so sánh mô hình)."""
+    # TODO (Nguyễn Ngọc Bình): Đọc kết quả từ outputs/tables/ và vẽ hình phục vụ báo cáo.
+    raise NotImplementedError("TODO (TV3 - Nguyễn Ngọc Bình): Triển khai plot_model_results.")
 
 
 def main() -> None:
-    """Sinh bộ biểu đồ EDA lưu vào outputs/figures/."""
+    """Sinh tối thiểu 8 biểu đồ thuộc 4 nhóm vào outputs/figures/."""
     config = load_config()
     ensure_dirs(config)
     _ = resolve_path(config["paths"]["figures_dir"])
-    # TODO: Đọc dữ liệu sạch (chỉ tập train cho EDA) và gọi các hàm vẽ biểu đồ.
-    print("TODO (TV3): Hoàn thiện pipeline 03_plots.py")
+    # TODO (Nguyễn Ngọc Bình): Đọc dữ liệu sạch / bảng kết quả và xuất đủ 8 biểu đồ.
+    print("TODO (TV3 - Nguyễn Ngọc Bình): Hoàn thiện pipeline 03_plots.py")
 
 
 if __name__ == "__main__":

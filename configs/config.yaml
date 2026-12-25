@@ -1,5 +1,5 @@
-# Cấu hình trung tâm cho dự án Fraud Detection
-# TODO: Rà soát và điền các giá trị cụ thể sau khi hoàn thành EDA trên notebooks/eda.ipynb
+# Cấu hình trung tâm cho đồ án Phát hiện giao dịch gian lận thẻ tín dụng
+# Dùng chung cho: Phân tích và trực quan hóa dữ liệu (004759) & Học máy nâng cao
 
 project:
   name: fraud-detection
@@ -12,6 +12,7 @@ paths:
   figures_dir: outputs/figures
   tables_dir: outputs/tables
   models_dir: outputs/models
+  report_dir: report
 
 data:
   target_col: is_fraud
@@ -21,37 +22,48 @@ data:
   card_col: cc_num
   merchant_col: merchant
   amount_col: amt
+  # Không dùng tên, địa chỉ, trans_num làm đặc trưng (CLAUDE.md)
+  forbidden_feature_cols:
+    - trans_num
+    - first
+    - last
+    - street
+    - is_fraud
   drop_cols:
     - "Unnamed: 0"
 
 split:
   strategy: temporal
-  # TODO: Cập nhật split_date cụ thể giữa train và validation dựa trên kết quả EDA
+  # fraudTrain = train + validation (phần cuối), fraudTest = test
+  # TODO: Chốt val_split_date cụ thể dựa trên khám phá dòng thời gian ở EDA
   val_split_date: null
   val_ratio: 0.2
 
 features:
-  rolling_windows_hours: [1, 24, 168]
+  rolling_windows_hours: [1, 24]
   use_geo_distance: true
   use_cyclical_time: true
 
 rules:
-  # TODO: Tinh chỉnh ngưỡng luật nghiệp vụ từ phân tích EDA (TV3)
-  high_amount_quantile: 0.99
-  max_tx_per_hour: 5
-  night_hours: [0, 1, 2, 3, 4, 5]
+  # Khai phá luật kết hợp (FP-growth / Apriori qua mlxtend, chỉ tính trên train)
+  algorithm: fpgrowth
+  min_support: 0.001
+  min_confidence: 0.1
+  min_lift: 1.5
 
 models:
   primary_metric: pr_auc
+  baseline_rule: amount_threshold
   candidates:
     - logreg
-    - lightgbm
+    - decision_tree
+    - random_forest
     - xgboost
-  # TODO: Thêm tham số huấn luyện / cross-validation theo thời gian (TimeSeriesSplit)
+    - isolation_forest
 
 graph:
-  node_cols:
-    - cc_num
-    - merchant
+  # Đồ thị có hướng từ thẻ (cc_num) đến cửa hàng (merchant), chỉ tính từ quá khứ
+  directed: true
+  source_col: cc_num
+  target_col: merchant
   fit_on_train_only: true
-  # TODO: Cấu hình tham số thuật toán đồ thị (PageRank, degree, community...)

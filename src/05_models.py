@@ -1,4 +1,8 @@
-"""TV4 — Bước 5: Huấn luyện baseline và các mô hình Học máy nâng cao."""
+"""TV4 (Tạ Huy Hoàng) — Agent `phan-lop`: Huấn luyện, xử lý mất cân bằng và tinh chỉnh mô hình.
+
+Sản phẩm: src/05_models.py, outputs/models/, outputs/tables/predictions.parquet, outputs/tables/tuning.csv.
+Nguyên tắc: Không dùng tập test để chọn mô hình hay chọn ngưỡng.
+"""
 
 from __future__ import annotations
 
@@ -10,30 +14,30 @@ from src.utils import ensure_dirs, load_config, resolve_path, set_seed
 
 
 def get_feature_columns(df: pd.DataFrame, config: dict[str, Any]) -> list[str]:
-    """Lọc danh sách cột đầu vào, loại bỏ cột nhãn và cột định danh rò rỉ."""
-    # TODO: Loại target_col, time_col, tx_id_col, card_col và các cột chuỗi chưa mã hóa.
-    raise NotImplementedError("TODO (TV4): Triển khai get_feature_columns.")
+    """Lọc cột đặc trưng hợp lệ, loại bỏ tên, địa chỉ, trans_num và nhãn is_fraud."""
+    # TODO (Tạ Huy Hoàng): Kiểm tra đối chiếu config['data']['forbidden_feature_cols'].
+    raise NotImplementedError("TODO (TV4 - Tạ Huy Hoàng): Triển khai get_feature_columns.")
 
 
-def train_models(
+def train_and_tune_models(
     train_df: pd.DataFrame, val_df: pd.DataFrame, config: dict[str, Any]
 ) -> dict[str, Any]:
-    """Huấn luyện LogisticRegression, LightGBM, XGBoost và chọn theo PR-AUC trên val."""
-    # TODO:
-    # 1. Baseline LogisticRegression (SimpleImputer + StandardScaler fit trên train).
-    # 2. LightGBM / XGBoost xử lý mất cân bằng (class_weight / scale_pos_weight).
-    # 3. Hiệu chỉnh xác suất (calibration) nếu cần và lưu vào outputs/models/.
-    raise NotImplementedError("TODO (TV4): Triển khai train_models.")
+    """Huấn luyện mốc cơ sở (ngưỡng tiền trên train), LR, Decision Tree, RF và phần nâng cao (XGBoost, IF/AE)."""
+    # TODO (Tạ Huy Hoàng):
+    # 1. So sánh có và không xử lý mất cân bằng; tinh chỉnh tham số theo thời gian.
+    # 2. Chọn ngưỡng quyết định trên tập validation.
+    # 3. Tính SHAP cho mô hình tốt nhất (phần Học máy nâng cao).
+    raise NotImplementedError("TODO (TV4 - Tạ Huy Hoàng): Triển khai train_and_tune_models.")
 
 
 def main() -> None:
-    """Thực thi quy trình huấn luyện và lưu model artifacts."""
+    """Chạy huấn luyện, lưu model và xuất predictions.parquet, tuning.csv."""
     config = load_config()
     ensure_dirs(config)
     set_seed(config["project"]["seed"])
     _ = resolve_path(config["paths"]["models_dir"])
-    # TODO: Đọc train/val features (kèm graph features nếu có) -> train_models -> lưu joblib.
-    print("TODO (TV4): Hoàn thiện pipeline 05_models.py")
+    # TODO (Tạ Huy Hoàng): Đọc *_feat.parquet -> train_and_tune_models -> lưu outputs/models/ & outputs/tables/.
+    print("TODO (TV4 - Tạ Huy Hoàng): Hoàn thiện pipeline 05_models.py")
 
 
 if __name__ == "__main__":

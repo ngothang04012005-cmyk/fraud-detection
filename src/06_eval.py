@@ -1,35 +1,37 @@
-"""TV4 — Bước 6: Đánh giá mô hình cho dữ liệu mất cân bằng và tối ưu ngưỡng."""
+"""TV4 (Tạ Huy Hoàng) — Agent `danh-gia-kiem-thu`: Đánh giá mô hình, kiểm thử và phân tích lỗi.
+
+Sản phẩm: src/06_eval.py, outputs/tables/metrics.csv, outputs/tables/test_cases.csv, report/phan_tich_loi.md.
+Nguyên tắc: Kết quả chạy lại phải tái lập (random_state=42); chỉ báo lỗi, không tự sửa mã người khác.
+"""
 
 from __future__ import annotations
-
-from typing import Any
 
 import numpy as np
 
 from src.utils import ensure_dirs, load_config, resolve_path
 
 
-def compute_fraud_metrics(
-    y_true: np.ndarray, y_score: np.ndarray, threshold: float = 0.5
+def compute_classification_metrics(
+    y_true: np.ndarray, y_score: np.ndarray, threshold: float
 ) -> dict[str, float]:
-    """Tính PR-AUC, ROC-AUC, F1, Precision, Recall và Recall@FPR thấp."""
-    # TODO: Dùng average_precision_score, roc_auc_score, precision_recall_fscore_support...
-    raise NotImplementedError("TODO (TV4): Triển khai compute_fraud_metrics.")
+    """Tính Precision, Recall, F1, ROC-AUC, PR-AUC và thống kê ma trận nhầm lẫn."""
+    # TODO (Tạ Huy Hoàng): Tính đầy đủ các chỉ số chuẩn cho dữ liệu mất cân bằng.
+    raise NotImplementedError("TODO (TV4 - Tạ Huy Hoàng): Triển khai compute_classification_metrics.")
 
 
-def find_optimal_threshold(y_true: np.ndarray, y_score: np.ndarray) -> float:
-    """Tìm ngưỡng tối ưu trên tập validation (theo F1 hoặc hàm chi phí nghiệp vụ)."""
-    # TODO: Quét precision_recall_curve để chọn ngưỡng tối ưu trên val.
-    raise NotImplementedError("TODO (TV4): Triển khai find_optimal_threshold.")
+def build_error_and_test_report() -> None:
+    """Tạo bảng ca kiểm thử (test_cases.csv) và thống kê ca bỏ sót (FN) / cảnh báo nhầm (FP)."""
+    # TODO (Tạ Huy Hoàng): Xuất outputs/tables/metrics.csv, test_cases.csv và dữ liệu cho report/phan_tich_loi.md.
+    raise NotImplementedError("TODO (TV4 - Tạ Huy Hoàng): Triển khai build_error_and_test_report.")
 
 
 def main() -> None:
-    """Đánh giá toàn bộ mô hình và xuất bảng tổng hợp sang outputs/tables/."""
+    """Đọc predictions.parquet và xuất các bảng đánh giá vào outputs/tables/."""
     config = load_config()
     ensure_dirs(config)
     _ = resolve_path(config["paths"]["tables_dir"])
-    # TODO: Load models từ outputs/models/ -> chọn ngưỡng trên val -> đánh giá test -> lưu bảng.
-    print("TODO (TV4): Hoàn thiện pipeline 06_eval.py")
+    # TODO (Tạ Huy Hoàng): Đánh giá trên validation và kiểm thử cuối cùng trên test.
+    print("TODO (TV4 - Tạ Huy Hoàng): Hoàn thiện pipeline 06_eval.py")
 
 
 if __name__ == "__main__":

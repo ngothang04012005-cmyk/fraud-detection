@@ -15,28 +15,29 @@ from src.utils import load_config  # noqa: E402
 
 
 def test_config_contract_exists() -> None:
-    """Xác minh configs/config.yaml tồn tại và giữ các khóa chống rò rỉ cơ bản."""
+    """Xác minh configs/config.yaml giữ các khóa chống rò rỉ theo CLAUDE.md."""
     config = load_config()
+    assert config["project"]["seed"] == 42
     assert config["split"]["strategy"] == "temporal"
     assert config["graph"]["fit_on_train_only"] is True
     assert config["data"]["target_col"] == "is_fraud"
+    for col in ("trans_num", "first", "last", "street", "is_fraud"):
+        assert col in config["data"]["forbidden_feature_cols"]
 
 
 def test_temporal_split_no_overlap() -> None:
-    """Đảm bảo max(train_time) < min(val_time) <= max(val_time) < min(test_time)."""
-    # TODO (TV2 & Reviewer): Đọc các tệp .parquet trong data/clean/ khi đã sinh dữ liệu
-    # và kiểm tra mốc thời gian giữa train, val, test không giao nhau.
+    """Đảm bảo fraudTrain (train + val phần cuối) và fraudTest không chồng lấn thời gian."""
+    # TODO (TV2 - Đặng Trần Hà & TV4 - Tạ Huy Hoàng): Kiểm tra {train,val,test}_feat.parquet.
     pytest.skip("TODO: Triển khai sau khi 01_clean.py và 02_features.py hoàn thiện.")
 
 
 def test_no_forbidden_columns_in_features() -> None:
-    """Đảm bảo nhãn is_fraud và cột định danh thô không lọt vào tập đặc trưng huấn luyện."""
-    # TODO (TV2 & TV4): Gọi get_feature_columns() và kiểm tra không chứa target_col/tx_id_col.
+    """Đảm bảo tên, địa chỉ, trans_num và is_fraud không lọt vào tập đặc trưng huấn luyện."""
+    # TODO (TV4 - Tạ Huy Hoàng): Gọi get_feature_columns() và kiểm tra không chứa cột bị cấm.
     pytest.skip("TODO: Triển khai sau khi 05_models.py hoàn thiện get_feature_columns.")
 
 
-def test_graph_features_fit_on_train_only() -> None:
-    """Xác minh đặc trưng đồ thị không sử dụng thông tin nhãn hoặc cạnh từ tập val/test."""
-    # TODO (TV1 & Reviewer): Kiểm tra với dữ liệu giả lập nhỏ rằng thay đổi nhãn val/test
-    # không làm thay đổi đặc trưng đồ thị của tập train hay val.
+def test_graph_features_past_only() -> None:
+    """Xác minh đặc trưng đồ thị trong 07_graph.py chỉ tính từ dữ liệu quá khứ."""
+    # TODO (TV1 - Ngô Văn Thắng): Kiểm tra thay đổi nhãn tương lai không làm thay đổi đặc trưng quá khứ.
     pytest.skip("TODO: Triển khai sau khi 07_graph.py hoàn thiện.")

@@ -1,10 +1,10 @@
 # Ghi nhận đóng góp thành viên (`docs/DONG_GOP.md`)
 
-> **TODO:** Mỗi thành viên cập nhật tóm tắt PR/commit và phần việc đã hoàn thành vào bảng dưới đây.
+> Nhật ký tiến độ và đóng góp chỉ ghi theo thông tin thành viên cung cấp (theo `PHAN_CONG.md`).
 
-| Ngày | Thành viên | Nhánh / Commit / PR | Mô tả nội dung đóng góp |
+| Ngày | Thành viên | Nhánh / Commit / PR | Nội dung đóng góp |
 | :--- | :--- | :--- | :--- |
-| *TODO* | TV1 | `main` | Khởi tạo cấu trúc repo khung dự án Fraud Detection |
-| *TODO* | TV2 | `feat/tv2-...` | *Chưa cập nhật* |
-| *TODO* | TV3 | `feat/tv3-...` | *Chưa cập nhật* |
-| *TODO* | TV4 | `feat/tv4-...` | *Chưa cập nhật* |
+| 2026-12-25 | Ngô Văn Thắng (TV1) | `main` | Khởi tạo repo GitHub, cấu trúc thư mục, `CLAUDE.md`, `PHAN_CONG.md`, 8 subagent |
+| *TODO* | Đặng Trần Hà (TV2) | `feat/tv2-...` | *Chưa cập nhật* |
+| *TODO* | Nguyễn Ngọc Bình (TV3) | `feat/tv3-...` | *Chưa cập nhật* |
+| *TODO* | Tạ Huy Hoàng (TV4) | `feat/tv4-...` | *Chưa cập nhật* |

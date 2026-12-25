@@ -1,4 +1,8 @@
-"""TV1 — Bước 7: Phân tích đồ thị giao dịch (Card–Merchant Graph) chống rò rỉ."""
+"""TV1 (Ngô Văn Thắng) — Agent `do-thi`: Phân tích đồ thị có hướng từ thẻ đến cửa hàng.
+
+Sản phẩm: src/07_graph.py, outputs/figures/graph_*.png, outputs/tables/graph_features.parquet.
+Nguyên tắc: Đặc trưng đồ thị chỉ tính từ quá khứ; có bảng so sánh trước/sau khi thêm vào mô hình.
+"""
 
 from __future__ import annotations
 
@@ -9,27 +13,27 @@ import pandas as pd
 from src.utils import ensure_dirs, load_config, resolve_path
 
 
-def build_transaction_graph(train_df: pd.DataFrame, config: dict[str, Any]) -> Any:
-    """Xây dựng đồ thị hai phía (cc_num <-> merchant) chỉ từ dữ liệu tập train."""
-    # TODO: Dùng networkx tạo đồ thị trọng số từ tập train (không đụng val/test).
-    raise NotImplementedError("TODO (TV1): Triển khai build_transaction_graph.")
+def build_directed_card_merchant_graph(train_df: pd.DataFrame, config: dict[str, Any]) -> Any:
+    """Xây dựng đồ thị có hướng từ thẻ (cc_num) đến cửa hàng (merchant) bằng NetworkX."""
+    # TODO (Ngô Văn Thắng): Dùng nx.DiGraph chỉ trên dữ liệu quá khứ/train; tính bậc vào, bậc ra, thành phần liên thông.
+    raise NotImplementedError("TODO (TV1 - Ngô Văn Thắng): Triển khai build_directed_card_merchant_graph.")
 
 
-def extract_graph_features(
-    df: pd.DataFrame, graph: Any, train_df: pd.DataFrame, config: dict[str, Any]
+def extract_past_graph_features(
+    df: pd.DataFrame, graph: Any, config: dict[str, Any]
 ) -> pd.DataFrame:
-    """Trích xuất đặc trưng đồ thị (degree, PageRank, smoothed risk score từ train)."""
-    # TODO: Ánh xạ đặc trưng nút (card & merchant) cho train/val/test mà không rò rỉ nhãn val/test.
-    raise NotImplementedError("TODO (TV1): Triển khai extract_graph_features.")
+    """Trích xuất đặc trưng đồ thị không dùng nhãn/cạnh tương lai để ghép vào mô hình."""
+    # TODO (Ngô Văn Thắng): So sánh nút liên quan gian lận với nút thường; xuất graph_features.parquet và vẽ graph_*.png.
+    raise NotImplementedError("TODO (TV1 - Ngô Văn Thắng): Triển khai extract_past_graph_features.")
 
 
 def main() -> None:
-    """Chạy bước trích xuất đặc trưng đồ thị và lưu kết quả vào data/clean/."""
+    """Chạy phân tích đồ thị và xuất bảng đặc trưng + biểu đồ mạng."""
     config = load_config()
     ensure_dirs(config)
-    _ = resolve_path(config["paths"]["clean_dir"])
-    # TODO: Load train/val/test -> build_transaction_graph(train) -> extract_graph_features -> lưu parquet.
-    print("TODO (TV1): Hoàn thiện pipeline 07_graph.py")
+    _ = resolve_path(config["paths"]["tables_dir"])
+    # TODO (Ngô Văn Thắng): Đọc *_feat.parquet -> build_directed_card_merchant_graph -> lưu graph_features.parquet.
+    print("TODO (TV1 - Ngô Văn Thắng): Hoàn thiện pipeline 07_graph.py")
 
 
 if __name__ == "__main__":

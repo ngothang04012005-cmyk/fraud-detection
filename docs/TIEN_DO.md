@@ -1,12 +1,16 @@
 # Theo dõi tiến độ dự án (`docs/TIEN_DO.md`)
 
-> **TODO:** Cập nhật trạng thái từng mốc công việc theo tuần.
+> Hai báo cáo tiến độ nộp cuối **tuần 2** và **tuần 3** (theo `PHAN_CONG.md`).
 
-| Tuần | Mốc công việc | Phụ trách | Trạng thái | Ghi chú |
+| Tuần | Công việc / Agent | Phụ trách | Trạng thái | Ghi chú |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Khởi tạo khung repo, config, phân công, quy tắc agent | TV1 (cả nhóm) | Hoàn thành | Đã dựng cấu trúc chuẩn & `.claude/agents/` |
-| 2 | EDA trên `notebooks/eda.ipynb`, chốt `val_split_date` | TV3, TV2 | Chưa bắt đầu | Đưa dữ liệu gốc vào `data/raw/` |
-| 3 | Hoàn thiện `01_clean.py`, `02_features.py`, `test_no_leakage.py` | TV2 | Chưa bắt đầu | Đảm bảo không rò rỉ dữ liệu |
-| 4 | Hoàn thiện `03_plots.py`, `04_rules.py`, `07_graph.py` | TV3, TV1 | Chưa bắt đầu | Xuất figures, tables & graph features |
-| 5 | Huấn luyện & đánh giá (`05_models.py`, `06_eval.py`) | TV4 | Chưa bắt đầu | Tối ưu PR-AUC & Recall@FPR |
-| 6 | Tích hợp `app/streamlit_app.py`, hoàn thiện `report/` | TV1 (cả nhóm) | Chưa bắt đầu | Kiểm thử toàn bộ pipeline |
+| 1 | Khởi tạo repo, `CLAUDE.md`, `PHAN_CONG.md`, 8 subagent | Ngô Văn Thắng (TV1) | Hoàn thành | Đã đẩy khung dự án lên GitHub |
+| 1 | `bao-cao`: Bài toán, >=3 câu hỏi, CRISP-DM, kế hoạch, bảng rủi ro | Ngô Văn Thắng (TV1) | Chưa bắt đầu | Lưu vào `docs/` & `report/` |
+| 1–2 | `tien-xu-ly`: Từ điển dữ liệu, làm sạch, Parquet (`01_clean.py`) | Đặng Trần Hà (TV2) | Chưa bắt đầu | Không tự xóa ngoại lai `amt` |
+| 2 | `dac-trung`: Đặc trưng lịch sử/khoảng cách, xử lý mất cân bằng (`02_features.py`) | Đặng Trần Hà (TV2) | Chưa bắt đầu | Kèm kiểm thử chống rò rỉ |
+| 2 | `truc-quan-hoa`: >=8 biểu đồ 4 loại + nhận xét (`03_plots.py`) | Nguyễn Ngọc Bình (TV3) | Chưa bắt đầu | Cập nhật thêm kết quả ở tuần 4 |
+| 2 | `luat-ket-hop`: FP-growth/Apriori, >=5 luật, ma trận tương quan (`04_rules.py`) | Nguyễn Ngọc Bình (TV3) | Chưa bắt đầu | Chỉ tính trên train |
+| 3 | `do-thi`: Đồ thị có hướng thẻ→cửa hàng (`07_graph.py`) | Ngô Văn Thắng (TV1) | Chưa bắt đầu | So sánh trước/sau thêm graph features |
+| 3 | `phan-lop`: LR, DT, RF, XGBoost, Isolation Forest/AE, SHAP (`05_models.py`) | Tạ Huy Hoàng (TV4) | Chưa bắt đầu | Chọn ngưỡng trên validation |
+| 3 | `danh-gia-kiem-thu`: Metrics, `test_cases.csv`, phân tích lỗi (`06_eval.py`) | Tạ Huy Hoàng (TV4) | Chưa bắt đầu | Rà rò rỉ dữ liệu |
+| 4 | Hoàn thiện `bao_cao.docx/.pdf`, `slide.pptx`, demo Streamlit | Cả nhóm (TV1 tổng hợp) | Chưa bắt đầu | Khai báo công cụ AI đầy đủ |

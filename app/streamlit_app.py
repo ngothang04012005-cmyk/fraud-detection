@@ -1,4 +1,4 @@
-"""TV1 — Ứng dụng Demo Streamlit cho hệ thống phát hiện gian lận."""
+"""TV1 (Ngô Văn Thắng) — Agent `bao-cao`: Ứng dụng Demo Streamlit cho đồ án."""
 
 from __future__ import annotations
 
@@ -15,25 +15,28 @@ from src.utils import load_config  # noqa: E402
 
 
 def main() -> None:
-    """Khởi chạy giao diện demo khung cho nhóm tích hợp."""
+    """Khởi chạy giao diện demo khung cho nhóm 4 thành viên."""
     st.set_page_config(page_title="Fraud Detection Demo", layout="wide")
     config = load_config()
 
-    st.title("Hệ thống Phát hiện Gian lận Giao dịch Thẻ (Skeleton)")
-    st.caption(f"Dự án: {config['project']['name']} | Thước đo chính: {config['models']['primary_metric']}")
+    st.title("Phát hiện Giao dịch Gian lận Thẻ tín dụng")
+    st.caption(
+        f"Dự án: {config['project']['name']} | "
+        "Nhóm: Ngô Văn Thắng, Đặng Trần Hà, Nguyễn Ngọc Bình, Tạ Huy Hoàng"
+    )
 
     tab_overview, tab_scoring, tab_eval = st.tabs(
-        ["Tổng quan & EDA", "Dự đoán giao dịch", "So sánh mô hình"]
+        ["Tổng quan & Biểu đồ", "Dự đoán giao dịch", "Đánh giá & Đồ thị"]
     )
 
     with tab_overview:
-        st.info("TODO (TV1/TV3): Hiển thị thống kê tổng quan và biểu đồ từ outputs/figures/.")
+        st.info("TODO (TV1 & TV3 - Nguyễn Ngọc Bình): Hiển thị biểu đồ từ outputs/figures/ và luật từ outputs/tables/rules.csv.")
 
     with tab_scoring:
-        st.info("TODO (TV1/TV3/TV4): Nhập/chọn giao dịch mẫu, hiển thị cảnh báo Rule + xác suất ML + rủi ro Graph.")
+        st.info("TODO (TV1 & TV4 - Tạ Huy Hoàng): Tải model từ outputs/models/, chấm điểm giao dịch mẫu & giải thích SHAP.")
 
     with tab_eval:
-        st.info("TODO (TV4): Hiển thị bảng so sánh PR-AUC, Recall@FPR từ outputs/tables/.")
+        st.info("TODO (TV1 & TV4): Hiển thị bảng outputs/tables/metrics.csv và so sánh đặc trưng đồ thị (graph_features.parquet).")
 
 
 if __name__ == "__main__":
