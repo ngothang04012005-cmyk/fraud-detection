@@ -52,7 +52,7 @@ fraud-detection/
 │   ├── tables/
 │   └── models/
 ├── report/                   # Báo cáo, slide
-└── docs/                     # Tiến độ, rủi ro, đóng góp
+└── docs/                     # Phân chia 4 task (TV1–TV4), tiến độ, rủi ro, đóng góp
 ```
 
 ## Cài đặt môi trường
