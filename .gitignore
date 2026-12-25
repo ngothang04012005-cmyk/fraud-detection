@@ -1,0 +1,42 @@
+# Data (keep folder structure via .gitkeep; never commit raw/processed datasets)
+data/*
+!data/raw/
+!data/clean/
+data/raw/*
+!data/raw/.gitkeep
+data/clean/*
+!data/clean/.gitkeep
+data/**/*.csv
+data/**/*.parquet
+*.parquet
+
+# Model binaries/checkpoints
+outputs/models/*
+!outputs/models/.gitkeep
+*.pkl
+*.joblib
+*.model
+*.cbm
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+.venv/
+venv/
+env/
+
+# Jupyter & testing caches
+.ipynb_checkpoints/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

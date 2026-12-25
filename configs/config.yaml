@@ -1,0 +1,57 @@
+# Cấu hình trung tâm cho dự án Fraud Detection
+# TODO: Rà soát và điền các giá trị cụ thể sau khi hoàn thành EDA trên notebooks/eda.ipynb
+
+project:
+  name: fraud-detection
+  seed: 42
+
+paths:
+  raw_train: data/raw/fraudTrain.csv
+  raw_test: data/raw/fraudTest.csv
+  clean_dir: data/clean
+  figures_dir: outputs/figures
+  tables_dir: outputs/tables
+  models_dir: outputs/models
+
+data:
+  target_col: is_fraud
+  time_col: trans_date_trans_time
+  unix_time_col: unix_time
+  tx_id_col: trans_num
+  card_col: cc_num
+  merchant_col: merchant
+  amount_col: amt
+  drop_cols:
+    - "Unnamed: 0"
+
+split:
+  strategy: temporal
+  # TODO: Cập nhật split_date cụ thể giữa train và validation dựa trên kết quả EDA
+  val_split_date: null
+  val_ratio: 0.2
+
+features:
+  rolling_windows_hours: [1, 24, 168]
+  use_geo_distance: true
+  use_cyclical_time: true
+
+rules:
+  # TODO: Tinh chỉnh ngưỡng luật nghiệp vụ từ phân tích EDA (TV3)
+  high_amount_quantile: 0.99
+  max_tx_per_hour: 5
+  night_hours: [0, 1, 2, 3, 4, 5]
+
+models:
+  primary_metric: pr_auc
+  candidates:
+    - logreg
+    - lightgbm
+    - xgboost
+  # TODO: Thêm tham số huấn luyện / cross-validation theo thời gian (TimeSeriesSplit)
+
+graph:
+  node_cols:
+    - cc_num
+    - merchant
+  fit_on_train_only: true
+  # TODO: Cấu hình tham số thuật toán đồ thị (PageRank, degree, community...)
