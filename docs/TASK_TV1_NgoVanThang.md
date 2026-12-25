@@ -16,13 +16,13 @@
 ### Đầu việc chi tiết
 - [ ] **Tuần 1 — Khởi tạo & Lập kế hoạch:**
   - Mô tả bài toán phát hiện gian lận thẻ tín dụng, đặt tối thiểu **3 câu hỏi nghiên cứu**.
-  - Xây dựng quy trình theo khung **CRISP-DM**, kế hoạch thực hiện và bảng quản lý rủi ro ([`RUI_RO.md`](RUI_RO.md)).
+  - Xây dựng quy trình theo khung **CRISP-DM**, kế hoạch thực hiện và bảng quản lý rủi ro (lưu trong báo cáo/tài liệu tuần 1).
   - Điều phối dựng cấu trúc repo, [`README.md`](../README.md), [`requirements.txt`](../requirements.txt), [`configs/config.yaml`](../configs/config.yaml).
 - [ ] **Tuần 4 — Demo & Tổng hợp báo cáo:**
   - Hoàn thiện giao diện demo chạy được tại [`app/streamlit_app.py`](../app/streamlit_app.py).
   - Biên soạn báo cáo **20–30 trang** theo đúng cấu trúc đề (`report/bao_cao.docx`, `report/bao_cao.pdf`) và slide **10–12 trang** (`report/slide.pptx`).
   - Bổ sung mục **khai báo công cụ AI** đã sử dụng trong báo cáo.
-  - Cập nhật nhật ký tiến độ ([`TIEN_DO.md`](TIEN_DO.md)) và đóng góp ([`DONG_GOP.md`](DONG_GOP.md)) **chỉ ghi theo thông tin thành viên cung cấp**.
+  - Cập nhật nhật ký tiến độ và đóng góp của nhóm **chỉ ghi theo thông tin thành viên cung cấp**.
 
 ---
 

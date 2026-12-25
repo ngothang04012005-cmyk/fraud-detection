@@ -15,7 +15,7 @@ Bộ dữ liệu sử dụng: Kaggle *Credit Card Transactions Fraud Detection* 
 | **TV3** | **Nguyễn Ngọc Bình** | Trực quan hóa & Luật kết hợp | `notebooks/eda.ipynb`, `src/03_plots.py`, `src/04_rules.py` |
 | **TV4** | **Tạ Huy Hoàng** | Mô hình phân lớp, Đánh giá & Kiểm thử | `src/05_models.py`, `src/06_eval.py`, `tests/test_no_leakage.py` |
 
-Chi tiết đầu việc, sản phẩm và tiêu chí nghiệm thu xem tại [`PHAN_CONG.md`](PHAN_CONG.md). Quy tắc chung xem tại [`CLAUDE.md`](CLAUDE.md).
+Chi tiết đầu việc, sản phẩm và tiêu chí nghiệm thu của 4 thành viên xem trong thư mục [`docs/`](docs/) (`TASK_TV1`–`TASK_TV4`). Quy tắc chung xem tại [`CLAUDE.md`](CLAUDE.md).
 
 ## Cấu trúc thư mục
 
@@ -23,7 +23,6 @@ Chi tiết đầu việc, sản phẩm và tiêu chí nghiệm thu xem tại [`P
 fraud-detection/
 ├── README.md                 # Hướng dẫn cài đặt và chạy
 ├── CLAUDE.md                 # Quy tắc chung cho các agent
-├── PHAN_CONG.md              # Phân công 4 thành viên & 8 subagent
 ├── requirements.txt          # Thư viện Python
 ├── .gitignore                # Bỏ qua data/, outputs/models/, *.parquet
 ├── .claude/agents/           # 8 subagent (tien-xu-ly, dac-trung, truc-quan-hoa, luat-ket-hop, phan-lop, danh-gia-kiem-thu, do-thi, bao-cao)
@@ -52,7 +51,7 @@ fraud-detection/
 │   ├── tables/
 │   └── models/
 ├── report/                   # Báo cáo, slide
-└── docs/                     # Phân chia 4 task (TV1–TV4), tiến độ, rủi ro, đóng góp
+└── docs/                     # 4 file task chi tiết cho 4 thành viên (TASK_TV1..TV4)
 ```
 
 ## Cài đặt môi trường

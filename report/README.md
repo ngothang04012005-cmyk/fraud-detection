@@ -2,7 +2,7 @@
 
 Phụ trách tổng hợp: **Ngô Văn Thắng (TV1)** — agent `bao-cao`.
 
-## Danh mục sản phẩm dự kiến (theo `PHAN_CONG.md`)
+## Danh mục sản phẩm dự kiến (theo 4 task trong `docs/`)
 - `report/bao_cao.docx` và `report/bao_cao.pdf`: Báo cáo 20–30 trang theo cấu trúc đề (KTHP 004759 & Học máy nâng cao).
 - `report/slide.pptx`: Slide thuyết trình 10–12 trang.
 - `report/nhan_xet_bieu_do.md`: Nhận xét 1–2 câu dựa trên số liệu thật cho từng biểu đồ (TV3 - Nguyễn Ngọc Bình).
