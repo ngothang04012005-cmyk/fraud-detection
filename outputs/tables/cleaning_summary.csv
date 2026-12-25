@@ -1,0 +1,5 @@
+﻿dataset,stage,rows,cols,missing_cells,dup_full_rows,dup_trans_num,dup_cc_num_unix_time,invalid_time,invalid_dob,invalid_amt_le_0,invalid_coords,amt_iqr_lower,amt_iqr_upper,amt_iqr_outliers_kept,fraud_in_amt_outliers,fraud_count,fraud_rate_pct,time_min,time_max
+train,before_clean,1296675,23,0,0,0,20,0,0,0,0,-100.58,193.38,67290,5705,7506,0.5789,2019-01-01 00:00:18,2020-06-21 12:13:37
+test,before_clean,555719,23,0,0,0,24,0,0,0,0,-100.44,193.08,27778,1613,2145,0.386,2020-06-21 12:14:25,2020-12-31 23:59:34
+train,after_clean,1296675,22,0,0,0,20,0,0,0,0,-100.58,193.38,67290,5705,7506,0.5789,2019-01-01 00:00:18,2020-06-21 12:13:37
+test,after_clean,555719,22,0,0,0,24,0,0,0,0,-100.44,193.08,27778,1613,2145,0.386,2020-06-21 12:14:25,2020-12-31 23:59:34
