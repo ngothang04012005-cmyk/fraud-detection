@@ -1,0 +1,11 @@
+﻿experiment_group,seed,scaled,eta,epochs_run,converged,final_pla_errors,best_pocket_errors,best_pocket_epoch,pocket_val_ap,unit_dir_cosine_vs_eta1,norm_ratio_vs_eta1,max_epoch_error_diff_vs_eta1
+5_seeds_scaled,2045,True,1.0,30,False,147,135,28,0.6884944338853672,1.0,1.0,0
+5_seeds_scaled,2046,True,1.0,30,False,255,135,28,0.7120942459101309,1.0,1.0,0
+5_seeds_scaled,2047,True,1.0,30,False,178,131,12,0.7260145248670954,1.0,1.0,0
+5_seeds_scaled,2048,True,1.0,30,False,138,136,29,0.7356258658918838,1.0,1.0,0
+5_seeds_scaled,2049,True,1.0,30,False,148,130,7,0.6976554790992697,1.0,1.0,0
+unscaled_comparison,2045,False,1.0,30,False,594,342,2,0.0008267832322211817,,,-1
+eta_invariance,2045,True,0.01,30,False,147,135,28,0.6884944338853672,1.0,0.010000000000000004,0
+eta_invariance,2045,True,0.1,30,False,147,135,28,0.6884944338853672,1.0,0.10000000000000014,0
+eta_invariance,2045,True,1.0,30,False,147,135,28,0.6884944338853672,1.0,1.0,0
+eta_invariance,2045,True,10.0,30,False,147,135,28,0.6884944338853672,1.0,9.999999999999995,0
