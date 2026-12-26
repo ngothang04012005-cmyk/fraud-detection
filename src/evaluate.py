@@ -1,12 +1,12 @@
-"""TV4 (Tạ Huy Hoàng) — B8 (R1–R4) & B9: Đánh giá, Hiệu chỉnh xác suất, Bootstrap 95% và Phân tích lỗi.
+"""TV4 (Tạ Huy Hoàng) — B8 (R1, R2, R4) & B9: Đánh giá, Tối ưu chi phí, PCA Bất thường, Bootstrap 95% và Phân tích lỗi.
 
-Yêu cầu B8–B9 & Đề 1:
+Yêu cầu B8–B9 & Đề 1 (phối hợp đầu ra R3 từ TV3 Nguyễn Ngọc Bình):
     - R1: Đường Precision–Recall & ROC của mọi mô hình; AP (chỉ số chính), ROC-AUC;
           Precision và Recall khi cảnh báo 0,1%, 0,5% và 1% giao dịch điểm cao nhất.
     - R2: Ngưỡng chi phí phụ thuộc Amount: Chi phí(tau) = sum(Amount_FN) + c * N_alert với c in {2, 5, 10};
           chọn tau tối ưu trên val, báo cáo trên test; so sánh với tau=0,5 và ngưỡng max-F1.
-    - R3: So sánh trọng số lớp BCE vs undersampling (tỉ lệ beta) vs oversampling/SMOTE (chỉ trên train);
-          hiệu chỉnh xác suất Dal Pozzolo [4]: p = beta*p_s / (beta*p_s - p_s + 1); reliability diagram & Brier.
+    - R3 (phối hợp TV3): Tổng hợp đối chiếu xác suất & điểm Brier của chiến lược trọng số lớp,
+          undersampling (hiệu chỉnh Dal Pozzolo [4]) và SMOTE trước/sau hiệu chỉnh.
     - R4: Phát hiện bất thường bằng PCA (chỉ học trên hợp lệ của train; T^2 Hotelling & SPE Q);
           đường AP của MLP theo tỉ lệ nhãn gian lận (10%, 25%, 50%, 100%, >= 5 hạt giống).
     - B9: Tổng hợp trên tập test (dùng 1 lần), khoảng tin cậy 95% bootstrap (>= 1.000 lần),

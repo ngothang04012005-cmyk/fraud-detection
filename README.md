@@ -9,10 +9,10 @@
 
 | STT | Họ và tên | Vai trò & Khối phụ trách chính | Module mã nguồn |
 | :---: | :--- | :--- | :--- |
-| 1 | **Ngô Văn Thắng** | Nhóm trưởng — Chia dữ liệu, Đặc trưng & PCA/LDA (`B1`, `B6`, `B10`) | `src/data_prep.py`, `src/features.py`, `run_all.py`, `report/` |
-| 2 | **Đặng Trần Hà** | Tối ưu tuyến tính & Perceptron/Pocket (`B3`, `B4`) | `src/optim_linear.py`, `src/perceptron.py` |
-| 3 | **Nguyễn Ngọc Bình** | Mạng neural nhiều lớp & Lan truyền ngược (`B5`) | `src/mlp.py`, `notebooks/eda.ipynb` |
-| 4 | **Tạ Huy Hoàng** | Đánh giá, Yêu cầu riêng R1–R4 & Tính tay đối chiếu (`B7`, `B8`, `B9`) | `src/evaluate.py`, `src/hand_calc.py`, `tests/test_core_algorithms.py` |
+| 1 | **Ngô Văn Thắng** | Nhóm trưởng — Dữ liệu & Gradient Descent (`B1`, `B3`, `B10`) | `data/download_data.py`, `src/data_prep.py`, `src/optim_linear.py`, `run_all.py`, `requirements.txt` |
+| 2 | **Đặng Trần Hà** | Perceptron/Pocket & Đặc trưng, PCA/LDA (`B4`, `B6`) | `src/perceptron.py`, `src/features.py` |
+| 3 | **Nguyễn Ngọc Bình** | Mạng neural nhiều lớp & Mất cân bằng (`B5`, `R3`) | `src/mlp.py`, `notebooks/eda.ipynb` |
+| 4 | **Tạ Huy Hoàng** | Đánh giá `R1`, `R2`, `R4`, Tính tay & Phân tích lỗi (`B7`, `B9`) | `src/evaluate.py`, `src/hand_calc.py`, `tests/test_core_algorithms.py` |
 
 ## 1. Phiên bản Python và cài đặt thư viện
 
@@ -72,7 +72,7 @@ HMNC_BCCD_N19_De1/
 │   └── tables/                   # Bảng xuất ra đặt tên theo số bảng trong báo cáo
 ├── tests/
 │   └── test_core_algorithms.py   # Kiểm thử SEED, chọn mẫu tính tay và kiểm tra gradient
-├── docs/                         # Phân công, bảng truy vết (Phụ lục D), khai báo AI, 4 task
+├── tasks/                        # Phân công 4 Task (TV1–TV4) và tiêu chí nghiệm thu
 └── report/                       # Báo cáo HMNC_BCCD_N19_De1 (.docx/.pdf) và slide
 ```
 

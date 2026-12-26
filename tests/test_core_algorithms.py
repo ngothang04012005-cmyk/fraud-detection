@@ -46,4 +46,4 @@ def test_dal_pozzolo_calibration_formula() -> None:
 
 def test_gradient_checks_implemented() -> None:
     """Kiểm tra sai phân hữu hạn <= 1e-6 cho Logistic Regression (B3.4) và MLP (B5.2)."""
-    pytest.skip("TODO (TV2 & TV3): Bật kiểm thử sai phân hữu hạn <= 1e-6 sau khi cài optim_linear.py và mlp.py.")
+    pytest.skip("TODO (TV1 & TV3): Bật kiểm thử sai phân hữu hạn <= 1e-6 sau khi cài optim_linear.py và mlp.py.")

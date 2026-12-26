@@ -48,13 +48,13 @@ def main() -> None:
         )
 
     steps = [
-        ("1/7 data_prep (B1.4)", data_prep.run),
-        ("2/7 features (B6)", features.run),
-        ("3/7 optim_linear (B3)", optim_linear.run),
-        ("4/7 perceptron (B4)", perceptron.run),
-        ("5/7 mlp (B5)", mlp.run),
-        ("6/7 evaluate (B8 R1-R4 & B9)", evaluate.run),
-        ("7/7 hand_calc (B7 Phụ lục A)", hand_calc.run),
+        ("1/7 data_prep (Task 1 - B1)", data_prep.run),
+        ("2/7 optim_linear (Task 1 - B3)", optim_linear.run),
+        ("3/7 features (Task 2 - B6)", features.run),
+        ("4/7 perceptron (Task 2 - B4)", perceptron.run),
+        ("5/7 mlp (Task 3 - B5 & R3)", mlp.run),
+        ("6/7 evaluate (Task 4 - R1, R2, R4 & B9)", evaluate.run),
+        ("7/7 hand_calc (Task 4 - B7 Phụ lục A)", hand_calc.run),
     ]
 
     for label, step_fn in steps:

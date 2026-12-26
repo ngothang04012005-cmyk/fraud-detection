@@ -1,6 +1,6 @@
-"""TV3 (Nguyễn Ngọc Bình) — B5: Mạng Neural Nhiều Lớp (MLP) và Lan truyền ngược tự cài đặt bằng NumPy.
+"""TV3 (Nguyễn Ngọc Bình) — B5 & R3: Mạng Neural Nhiều Lớp (MLP), Mất cân bằng & Hiệu chỉnh xác suất bằng NumPy.
 
-Yêu cầu B5 & Đề 1:
+Yêu cầu B5, R3 & Đề 1:
     - Tự cài đặt bằng NumPy (KHÔNG dùng autograd): lan truyền thuận dạng lô (ma trận),
       lan truyền ngược theo delta^(l) (BP1–BP4), cập nhật mini-batch phân tầng để mỗi lô đủ 2 lớp.
     - Tầng ra sigmoid + BCE có trọng số lớp; hỗ trợ ít nhất 2 hàm kích hoạt ẩn (sigmoid, tanh, ReLU).
@@ -8,6 +8,8 @@ Yêu cầu B5 & Đề 1:
       (trong đó có ít nhất 1 kiến trúc >= 2 tầng ẩn), sai số tương đối <= 1e-6 (float64).
     - Thực nghiệm >= 3 cấu hình độ rộng/sâu, khởi tạo hằng số/0 vs Xavier/He, L2 & dừng sớm (early stopping).
     - Đối chứng với sklearn.neural_network.MLPClassifier (cùng kiến trúc & siêu tham số).
+    - R3 (chỉ biến đổi trên train): so sánh trọng số lớp BCE vs undersampling (tỉ lệ beta) vs SMOTE;
+      hiệu chỉnh xác suất Dal Pozzolo [4]: p = beta*p_s / (beta*p_s - p_s + 1); reliability diagram & Brier.
 """
 
 from __future__ import annotations
