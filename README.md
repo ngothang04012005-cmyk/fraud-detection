@@ -37,11 +37,12 @@ pip install -r requirements.txt
 - **Đường dẫn gốc:**
   - OpenML (không cần đăng nhập): https://www.openml.org/d/1597 (`fetch_openml(data_id=1597)`)
   - Kaggle: https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
-- **Thông tin tệp dữ liệu đã dùng** *(chạy `python data/download_data.py` để tự động tải và in chính xác thông số)*:
-  - **Ngày tải:** `[TODO: Tự điền từ output của download_data.py]`
-  - **Đường dẫn cục bộ:** `data/creditcard.csv` *(thư mục `data/` để trống khi nộp)*
-  - **Kích thước tệp (bytes):** `[TODO: Tự điền từ output của download_data.py]`
-  - **Mã băm SHA-256:** `[TODO: Tự điền từ output của download_data.py]`
+- **Thông tin tệp dữ liệu đã dùng** *(xuất tự động từ `python data/download_data.py`)*:
+  - **Ngày kiểm / tải:** `2026-12-26 09:02:57 UTC`
+  - **Đường dẫn cục bộ:** `data/creditcard.csv` *(tệp dữ liệu lớn bị bỏ qua qua `.gitignore`, không đẩy lên Git)*
+  - **Kích thước tệp (bytes):** `151,255,191 bytes` (`144.25 MB`)
+  - **Mã băm SHA-256:** `990eca3c0935d0dcc0161daf301a71ffad18b16d63f4bd336e0518d638f9e587`
+- **Phát biểu bài toán & Chi phí sai lầm (Task 1 — `B1`):** Phân loại nhị phân (`Class = 1` gian lận, `Class = 0` hợp lệ); loại bỏ `1.081` bản ghi trùng lặp chính xác (còn `283.726` giao dịch, `473` gian lận) trước khi chia `60% / 20% / 20%` theo `Time` (`0` dòng trùng lặp bắc cầu); hàm chi phí bất đối xứng $\text{Chi phí}(\tau) = \sum \text{Amount}_{\text{FN}} + c \cdot N_{\text{alert}}$ với $c \in \{2, 5, 10\}$ (EUR) và từ điển 31 cột lưu tại `results/tables/table_1_0_data_dictionary.csv` và `table_1_2_problem_and_cost_spec.csv`.
 
 ```bash
 python data/download_data.py
@@ -89,18 +90,19 @@ python run_all.py --seed 2045
 pytest -v tests/test_core_algorithms.py
 ```
 
-- **Thời gian chạy ước tính trên máy nhóm:** `[TODO: Ghi nhận thời gian thực tế sau khi hoàn thiện và chạy toàn bộ (yêu cầu <= 60 phút)]`.
+- **Thời gian chạy thực tế trên máy nhóm:** `96.94 giây` (~1,62 phút) khi chạy bước 1–2 của Task 1 (`data_prep` + `optim_linear` bằng `python run_all.py --seed 2045`; ngưỡng yêu cầu tối đa `<= 60` phút; các bước 3–7 chờ TV2–TV4).
 
 ## 5. Bảng ánh xạ tệp kết quả với Hình & Bảng trong báo cáo (Phụ lục D)
 
-> **TODO:** Cập nhật đầy đủ tên tệp thực tế trong `results/figures/` và `results/tables/` khi các bước thực nghiệm hoàn tất.
+> **Trạng thái cập nhật:** Đã hoàn tất truy vết toàn bộ hình/bảng của **Task 1 (`B1`, `B3`, `B10`)**; các phần của Task 2–4 sẽ bổ sung khi TV2–TV4 nộp code.
 
-| Số Hình / Bảng trong báo cáo | Tệp kết quả (`results/`) | Tệp & hàm sinh ra kết quả |
+| Hạng mục / Số Hình & Bảng | Tệp kết quả (`results/`) | Tệp & hàm sinh ra kết quả |
 | :---: | :--- | :--- |
-| Hình 1.1–1.4 (EDA — B1.3) | `results/figures/fig_1_*.png` | `notebooks/eda.ipynb` / `src/data_prep.py` |
-| Bảng 1.1 (Kích thước & tỉ lệ gian lận tập chia) | `results/tables/table_1_1_split_summary.csv` | `src/data_prep.py` |
-| Bảng 3.1–3.2 (Đặc trưng mới, Fisher, PCA, LDA) | `results/tables/table_3_*.csv` | `src/features.py` |
-| Hình 4.1–4.3 & Bảng 4.x (GD, LR, PLA, Pocket) | `results/figures/fig_4_*.png`, `results/tables/table_4_*.csv` | `src/optim_linear.py`, `src/perceptron.py` |
-| Hình 5.x & Bảng 5.x (MLP & Grad Check) | `results/figures/fig_5_*.png`, `results/tables/table_5_*.csv` | `src/mlp.py` |
-| Hình 6.x & Bảng 6.x (R1–R4, Bootstrap 95%) | `results/figures/fig_6_*.png`, `results/tables/table_6_*.csv` | `src/evaluate.py` |
-| Phụ lục A (Đối chiếu tính tay B7.1–B7.3) | `results/tables/appendix_a_hand_calc.csv` | `src/hand_calc.py` |
+| Hình 1.1–1.4 (EDA `B1`: mất cân bằng, `Amount`, `Time`, Top-8 `V` Fisher) | `results/figures/fig_1_1_class_imbalance.png`, `fig_1_2_amount_distribution.png`, `fig_1_3_time_density.png`, `fig_1_4_v_features_outliers.png` | `src/data_prep.py` (`_export_eda_figures`) |
+| Bảng 1.0–1.2 (Từ điển dữ liệu 31 cột, chia 60/20/20 & chi phí bài toán) | `results/tables/table_1_0_data_dictionary.csv`, `table_1_1_split_summary.csv`, `table_1_2_problem_and_cost_spec.csv` | `src/data_prep.py` (`_export_tables`) |
+| Bảng 3.1–3.2 (Đặc trưng mới, Fisher, PCA, LDA — Task 2) | `results/tables/table_3_*.csv` *(chờ TV2)* | `src/features.py` |
+| Hình 4.1–4.3 & Bảng 4.1–4.4 (Grad Check, `eta` × Z-score, L2, 6 Optimizers, `sklearn` — Task 1 `B3`) | `results/figures/fig_4_1_lr_and_scaling.png`, `fig_4_2_optimizer_curves.png`, `fig_4_3_sklearn_pr_comparison.png`; `results/tables/table_4_1_gradient_check.csv`, `table_4_2_lr_scaling_l2.csv`, `table_4_3_optimizer_comparison.csv`, `table_4_4_sklearn_comparison.csv` | `src/optim_linear.py` (`run`) |
+| Hình 4.x PLA/Pocket & Khả tách (Task 2) | `results/figures/fig_4_*.png`, `results/tables/table_4_*.csv` *(chờ TV2)* | `src/perceptron.py` |
+| Hình 5.x & Bảng 5.x (MLP, Grad Check & R3 — Task 3) | `results/figures/fig_5_*.png`, `results/tables/table_5_*.csv` *(chờ TV3)* | `src/mlp.py` |
+| Hình 6.x & Bảng 6.x (R1, R2, R4, Bootstrap 95%, Lỗi — Task 4) | `results/figures/fig_6_*.png`, `results/tables/table_6_*.csv` *(chờ TV4)* | `src/evaluate.py` |
+| Phụ lục A (Đối chiếu tính tay B7.1–B7.3 — Task 4) | `results/tables/appendix_a_hand_calc.csv` *(chờ TV4)* | `src/hand_calc.py` |

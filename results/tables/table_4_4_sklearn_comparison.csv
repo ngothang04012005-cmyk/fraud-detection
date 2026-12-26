@@ -1,0 +1,3 @@
+﻿setting,pos_weight,l2_reg,sklearn_alpha,sklearn_C_equiv,val_ap_numpy,val_ap_sklearn,abs_ap_diff,val_roc_auc_numpy,val_roc_auc_sklearn,param_l2_diff,status_within_0.005
+unweighted,1.0,0.0001,17.0235,0.058742,0.659077,0.659077,0.0,0.970169,0.970168,0.001444,PASS
+weighted_10x,10.0,0.0001,17.0235,0.058742,0.712117,0.712117,0.0,0.970087,0.970087,0.000408,PASS

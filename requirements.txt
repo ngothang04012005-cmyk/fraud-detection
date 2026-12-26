@@ -1,19 +1,20 @@
 # Ngôn ngữ khuyến nghị: Python 3.10 trở lên (Học phần 004295 - Học máy nâng cao)
+# Phiên bản ghim thực tế từ môi trường kiểm thử (.venv, Python 3.14.10) — Task 1 (B10).
 # Các phần lõi (GD/SGD/mini-batch/momentum, PLA/Pocket, MLP/BP, PCA/LDA) tự cài đặt bằng NumPy thuần.
 
-numpy>=1.26
-pandas>=2.2
-scipy>=1.12
-matplotlib>=3.8
-seaborn>=0.13
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+matplotlib==3.11.2
+seaborn==0.13.2
 
 # Dùng cho tiền xử lý, chia dữ liệu, chỉ số đánh giá, đối chứng (B3.4, B5.5, B6.3) và lấy mẫu (R3)
-scikit-learn>=1.4
-imbalanced-learn>=0.12
-joblib>=1.3
+scikit-learn==1.10.0
+imbalanced-learn==0.14.2
+joblib==1.6.0
 
 # Notebook, kiểm thử và demo tùy chọn (Mục 6.5 điểm khuyến khích)
-ipykernel>=6.29
-jupyter>=1.0
-pytest>=8.0
-streamlit>=1.32
+ipykernel==7.4.0
+jupyter==1.1.1
+pytest==9.2.0
+streamlit==1.69.0
