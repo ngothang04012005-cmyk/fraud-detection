@@ -1,0 +1,6 @@
+﻿split,n_rows,n_fraud,fraud_rate_pct,time_min_s,time_max_s,amount_fraud_sum,exact_duplicates_removed,cross_split_overlap
+raw,284807,492,0.172749,0.0,172792.0,60127.97,0,0
+deduplicated,283726,473,0.16671,0.0,172792.0,58591.39,1081,0
+train_60pct,170235,342,0.200899,0.0,120392.0,38632.63,0,0
+val_20pct,56745,57,0.100449,120393.0,145233.0,12231.09,0,0
+test_20pct,56746,74,0.130406,145234.0,172792.0,7727.67,0,0

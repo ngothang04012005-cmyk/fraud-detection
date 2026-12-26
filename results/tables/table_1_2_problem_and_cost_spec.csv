@@ -1,0 +1,7 @@
+﻿item,specification
+task_type,"Phân loại nhị phân (1 = giao dịch gian lận, 0 = hợp lệ) trên dữ liệu cực mất cân bằng."
+dataset,"ULB Credit Card Fraud Detection (OpenML data_id=1597), 284.807 dòng gốc, 30 đặc trưng + Class."
+temporal_split_contract,Loại trùng lặp hoàn toàn trước khi chia 60/20/20 tăng dần theo Time; chuẩn hóa fit chỉ trên train.
+cost_formula_R2,"Chi phí(tau) = sum(Amount_FN) + c * N_alert với c thuộc {2, 5, 10} (EUR); chọn tau* chỉ trên val."
+primary_metric_R1,"Average Precision (AP / PR-AUC) là chỉ số chính; kèm ROC-AUC và Precision/Recall@0.1%, 0.5%, 1.0%."
+reproducibility_seed,SEED = 2026 + 19 = 2045; tập test chỉ đánh giá duy nhất 1 lần ở giai đoạn cuối.
