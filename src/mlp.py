@@ -35,6 +35,7 @@ import pandas as pd
 from sklearn.calibration import IsotonicRegression, calibration_curve
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss, precision_recall_curve, roc_auc_score
+from sklearn.model_selection import StratifiedKFold
 from sklearn.neural_network import MLPClassifier
 
 from src import (
@@ -102,11 +103,33 @@ def compute_r2_cost(
     threshold: float,
     alert_cost: float,
 ) -> float:
-    """Tính hàm chi phí R2: sum(Amount_FN) + c * N_alert."""
+    """Tính hàm chi phí R2 với ngưỡng toàn cục: sum(Amount_FN) + c * N_alert."""
     y_bin = np.asarray(y_true, dtype=np.int64).ravel()
     probs = np.asarray(y_prob, dtype=np.float64).ravel()
     amt = np.asarray(amounts, dtype=np.float64).ravel()
     pred = probs >= threshold
+    fn_mask = (y_bin == 1) & (~pred)
+    n_alert = int(np.sum(pred))
+    return float(np.sum(amt[fn_mask]) + alert_cost * n_alert)
+
+
+def compute_bayes_r2_cost(
+    y_true: np.ndarray,
+    y_prob: np.ndarray,
+    amounts: np.ndarray,
+    alert_cost: float,
+) -> float:
+    """Tính chi phí R2 theo quy tắc quyết định Bayes tối ưu phụ thuộc Amount: cảnh báo khi p_i * Amount_i > c.
+
+    Với hàm chi phí R2 = sum(Amount_FN) + c * N_alert, chi phí kỳ vọng khi không cảnh báo là
+    p_i * Amount_i và khi cảnh báo là c -> hành động tối ưu Bayes là cảnh báo khi p_i * Amount_i > c.
+    Quy tắc này phụ thuộc trực tiếp vào độ chính xác của xác suất hậu nghiệm p_i (nên thể hiện
+    rõ rệt tác dụng của hiệu chỉnh Dal Pozzolo [4] so với xác suất chưa hiệu chỉnh).
+    """
+    y_bin = np.asarray(y_true, dtype=np.int64).ravel()
+    probs = np.asarray(y_prob, dtype=np.float64).ravel()
+    amt = np.asarray(amounts, dtype=np.float64).ravel()
+    pred = (probs * amt) > alert_cost
     fn_mask = (y_bin == 1) & (~pred)
     n_alert = int(np.sum(pred))
     return float(np.sum(amt[fn_mask]) + alert_cost * n_alert)
@@ -679,25 +702,26 @@ def run_b5_3_and_b5_4_experiments(
     d_in = splits.X_train.shape[1]
 
     # (A) Bảng khảo sát kiến trúc, khởi tạo, hàm kích hoạt & chính quy hóa L2
+    # Tuple: (name, layer_sizes, activation, init_method, l2_reg, lr, optimizer)
     specs = [
-        # Khởi tạo 0 & hằng số (chứng minh tắc nghẽn đối xứng)
-        ("init_zero_relu_[32-16]", [d_in, 32, 16, 1], "relu", "zero", 1e-4, 1e-3),
-        ("init_const_tanh_[32-16]", [d_in, 32, 16, 1], "tanh", "constant", 1e-4, 1e-3),
+        # Khởi tạo 0 & hằng số (chứng minh tắc nghẽn đối xứng: hạng hiệu dụng W1 <= 1)
+        ("init_zero_relu_[32-16]", [d_in, 32, 16, 1], "relu", "zero", 1e-4, 1e-3, "adam"),
+        ("init_const_momentum_tanh_[32-16]", [d_in, 32, 16, 1], "tanh", "constant", 1e-4, 0.05, "momentum"),
         # So sánh 3 hàm kích hoạt cùng kiến trúc [64, 32]
-        ("arch_2h_relu_he_[64-32]", [d_in, 64, 32, 1], "relu", "he", 1e-4, 1e-3),
-        ("arch_2h_tanh_xavier_[64-32]", [d_in, 64, 32, 1], "tanh", "xavier", 1e-4, 1e-3),
-        ("arch_2h_sigmoid_xavier_[64-32]", [d_in, 64, 32, 1], "sigmoid", "xavier", 1e-4, 2e-3),
+        ("arch_2h_relu_he_[64-32]", [d_in, 64, 32, 1], "relu", "he", 1e-4, 1e-3, "adam"),
+        ("arch_2h_tanh_xavier_[64-32]", [d_in, 64, 32, 1], "tanh", "xavier", 1e-4, 1e-3, "adam"),
+        ("arch_2h_sigmoid_xavier_[64-32]", [d_in, 64, 32, 1], "sigmoid", "xavier", 1e-4, 2e-3, "adam"),
         # So sánh >= 3 cấu hình độ rộng / độ sâu & L2
-        ("arch_1h_narrow_relu_[32]", [d_in, 32, 1], "relu", "he", 1e-4, 1e-3),
-        ("arch_2h_wide_relu_[128-64]", [d_in, 128, 64, 1], "relu", "he", 5e-4, 1e-3),
-        ("arch_3h_deep_relu_[64-32-16]", [d_in, 64, 32, 16, 1], "relu", "he", 1e-4, 1e-3),
-        ("arch_2h_relu_noL2_[64-32]", [d_in, 64, 32, 1], "relu", "he", 0.0, 1e-3),
+        ("arch_1h_narrow_relu_[32]", [d_in, 32, 1], "relu", "he", 1e-4, 1e-3, "adam"),
+        ("arch_2h_wide_relu_[128-64]", [d_in, 128, 64, 1], "relu", "he", 5e-4, 1e-3, "adam"),
+        ("arch_3h_deep_relu_[64-32-16]", [d_in, 64, 32, 16, 1], "relu", "he", 1e-4, 1e-3, "adam"),
+        ("arch_2h_relu_noL2_[64-32]", [d_in, 64, 32, 1], "relu", "he", 0.0, 1e-3, "adam"),
     ]
 
     ablation_rows: list[dict[str, Any]] = []
     trained_models: dict[str, NumpyMLP] = {}
 
-    for name, sizes, act, init_m, l2, lr in specs:
+    for name, sizes, act, init_m, l2, lr, opt_name in specs:
         t0 = time.perf_counter()
         model = NumpyMLP(
             layer_sizes=sizes,
@@ -715,7 +739,7 @@ def run_b5_3_and_b5_4_experiments(
             epochs=35,
             batch_size=1024,
             lr=lr,
-            optimizer="adam",
+            optimizer=opt_name,
             patience=7,
             min_pos_per_batch=2,
         )
@@ -726,7 +750,11 @@ def run_b5_3_and_b5_4_experiments(
         val_brier = float(brier_score_loss(splits.y_val, p_val))
 
         trained_models[name] = model
-        w1_col_std = float(np.mean(np.std(model.params["W1"], axis=1)))
+        w1 = model.params["W1"]
+        w1_col_std = float(np.mean(np.std(w1, axis=1)))
+        w1_eff_rank = int(np.linalg.matrix_rank(w1, tol=1e-4))
+        val_ap_hist = model.history_["val_ap"]
+        val_ap_ep3 = float(val_ap_hist[min(2, len(val_ap_hist) - 1)])
         ablation_rows.append(
             {
                 "experiment": name,
@@ -734,12 +762,15 @@ def run_b5_3_and_b5_4_experiments(
                 "hidden_layers": len(sizes) - 2,
                 "activation": act,
                 "init_method": init_m,
+                "optimizer": opt_name,
                 "l2_reg": l2,
                 "lr": lr,
                 "best_epoch": model.best_epoch_,
                 "epochs_run": len(model.history_["train_loss"]),
+                "w1_effective_rank": w1_eff_rank,
                 "hidden_w1_col_std": w1_col_std,
-                "symmetry_deadlock": w1_col_std < 1e-12,
+                "symmetry_deadlock": w1_eff_rank <= 1,
+                "val_ap_epoch3": val_ap_ep3,
                 "val_ap": val_ap,
                 "val_roc_auc": val_auc,
                 "val_brier": val_brier,
@@ -816,24 +847,43 @@ def _fit_platt_and_isotonic(
     p_val: np.ndarray,
     y_val: np.ndarray,
     p_test: np.ndarray,
+    seed: int = DEFAULT_SEED,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Khớp Platt Scaling và Isotonic Regression trên tập val để đối chứng hiệu chỉnh xác suất."""
+    """Khớp Platt Scaling và Isotonic Regression bằng 5-fold Stratified OOF trên val (chống thiên lệch in-sample).
+
+    - Trên tập `val`: dùng 5-fold StratifiedKFold để mỗi mẫu val chỉ được dự báo bởi bộ hiệu chỉnh
+      khớp trên 4 fold còn lại -> đánh giá Brier/ECE/R2 trên `val` hoàn toàn không thiên lệch khi
+      so sánh với Dal Pozzolo [4] (vốn là công thức giải tích không nhìn `y_val`).
+    - Trên tập `test`: khớp bộ hiệu chỉnh cuối trên toàn bộ `val` rồi biến đổi `p_test` (ngoài mẫu).
+    """
     eps = 1e-7
     p_val_c = np.clip(p_val, eps, 1.0 - eps)
     p_test_c = np.clip(p_test, eps, 1.0 - eps)
     logit_val = np.log(p_val_c / (1.0 - p_val_c)).reshape(-1, 1)
     logit_test = np.log(p_test_c / (1.0 - p_test_c)).reshape(-1, 1)
 
-    platt = LogisticRegression(C=1e6, solver="lbfgs")
-    platt.fit(logit_val, y_val)
-    p_val_platt = platt.predict_proba(logit_val)[:, 1]
-    p_test_platt = platt.predict_proba(logit_test)[:, 1]
+    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
+    p_val_platt_oof = np.empty_like(p_val_c, dtype=np.float64)
+    p_val_iso_oof = np.empty_like(p_val_c, dtype=np.float64)
 
-    iso = IsotonicRegression(out_of_bounds="clip")
-    iso.fit(p_val_c, y_val)
-    p_val_iso = np.asarray(iso.predict(p_val_c), dtype=np.float64)
-    p_test_iso = np.asarray(iso.predict(p_test_c), dtype=np.float64)
-    return p_val_platt, p_test_platt, p_val_iso, p_test_iso
+    for tr_idx, va_idx in skf.split(logit_val, y_val):
+        platt_fold = LogisticRegression(C=1e6, solver="lbfgs")
+        platt_fold.fit(logit_val[tr_idx], y_val[tr_idx])
+        p_val_platt_oof[va_idx] = platt_fold.predict_proba(logit_val[va_idx])[:, 1]
+
+        iso_fold = IsotonicRegression(out_of_bounds="clip")
+        iso_fold.fit(p_val_c[tr_idx], y_val[tr_idx])
+        p_val_iso_oof[va_idx] = np.asarray(iso_fold.predict(p_val_c[va_idx]), dtype=np.float64)
+
+    # Bộ hiệu chỉnh cuối khớp trên toàn val để áp dụng ra ngoài mẫu cho tập test (bàn giao Task 4)
+    platt_full = LogisticRegression(C=1e6, solver="lbfgs")
+    platt_full.fit(logit_val, y_val)
+    p_test_platt = platt_full.predict_proba(logit_test)[:, 1]
+
+    iso_full = IsotonicRegression(out_of_bounds="clip")
+    iso_full.fit(p_val_c, y_val)
+    p_test_iso = np.asarray(iso_full.predict(p_test_c), dtype=np.float64)
+    return p_val_platt_oof, p_test_platt, p_val_iso_oof, p_test_iso
 
 
 def _apply_smote_train_only(
@@ -905,9 +955,11 @@ def _evaluate_r3_entry(
         c_int = int(c)
         cost_05 = compute_r2_cost(splits.y_val, p_val, splits.amount_val, 0.5, c)
         tau_opt, cost_opt = find_optimal_r2_threshold(splits.y_val, p_val, splits.amount_val, c)
+        cost_bayes = compute_bayes_r2_cost(splits.y_val, p_val, splits.amount_val, c)
         row[f"r2_cost_tau05_c{c_int}"] = round(cost_05, 2)
         row[f"r2_tau_opt_c{c_int}"] = round(tau_opt, 6)
         row[f"r2_cost_opt_c{c_int}"] = round(cost_opt, 2)
+        row[f"r2_cost_bayes_c{c_int}"] = round(cost_bayes, 2)
     return row
 
 
@@ -1105,7 +1157,7 @@ def run_r3_imbalance_and_calibration(
     p_val_us_dp = calibrate_undersampling_prob(p_val_us_raw, beta=beta_exact)
     p_test_us_dp = calibrate_undersampling_prob(p_test_us_raw, beta=beta_exact)
     p_val_us_platt, p_test_us_platt, p_val_us_iso, p_test_us_iso = _fit_platt_and_isotonic(
-        p_val_us_raw, splits.y_val, p_test_us_raw
+        p_val_us_raw, splits.y_val, p_test_us_raw, seed=seed
     )
 
     val_probs["undersampling_raw"] = p_val_us_raw
@@ -1141,7 +1193,7 @@ def run_r3_imbalance_and_calibration(
     rows.append(
         _evaluate_r3_entry(
             f"2_Undersampling (beta={beta_exact:.4f})",
-            "Platt Scaling (val)",
+            "Platt Scaling (5-fold OOF)",
             X_tr_us.shape,
             us_rate,
             splits,
@@ -1151,7 +1203,7 @@ def run_r3_imbalance_and_calibration(
     rows.append(
         _evaluate_r3_entry(
             f"2_Undersampling (beta={beta_exact:.4f})",
-            "Isotonic Regression (val)",
+            "Isotonic Regression (5-fold OOF)",
             X_tr_us.shape,
             us_rate,
             splits,
@@ -1190,7 +1242,7 @@ def run_r3_imbalance_and_calibration(
     p_val_smote_prior = calibrate_undersampling_prob(p_val_smote_raw, beta=beta_smote)
     p_test_smote_prior = calibrate_undersampling_prob(p_test_smote_raw, beta=beta_smote)
     p_val_smote_platt, p_test_smote_platt, _, _ = _fit_platt_and_isotonic(
-        p_val_smote_raw, splits.y_val, p_test_smote_raw
+        p_val_smote_raw, splits.y_val, p_test_smote_raw, seed=seed
     )
 
     val_probs["smote_raw"] = p_val_smote_raw
@@ -1224,7 +1276,7 @@ def run_r3_imbalance_and_calibration(
     rows.append(
         _evaluate_r3_entry(
             "3_SMOTE (ratio=0.05)",
-            "Platt Scaling (val)",
+            "Platt Scaling (5-fold OOF)",
             X_tr_smote.shape,
             smote_rate,
             splits,
@@ -1251,11 +1303,11 @@ def _plot_b5_curves(trained_models: dict[str, NumpyMLP]) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(13, 5), dpi=150)
 
     keys = [
-        ("init_zero_relu_[32-16]", "Zero init (ReLU) — Tắc đối xứng", "--"),
-        ("init_const_tanh_[32-16]", "Constant init (Tanh) — Tắc đối xứng", ":"),
-        ("arch_2h_relu_he_[64-32]", "He init (ReLU [64-32])", "-"),
-        ("arch_2h_tanh_xavier_[64-32]", "Xavier init (Tanh [64-32])", "-"),
-        ("arch_2h_sigmoid_xavier_[64-32]", "Xavier init (Sigmoid [64-32])", "-"),
+        ("init_zero_relu_[32-16]", "Zero init (ReLU) — Rank(W1)=0", "--"),
+        ("init_const_momentum_tanh_[32-16]", "Constant init (Momentum, Tanh) — Rank(W1)=1", ":"),
+        ("arch_2h_relu_he_[64-32]", "He init (ReLU [64-32]) — Full rank", "-"),
+        ("arch_2h_tanh_xavier_[64-32]", "Xavier init (Tanh [64-32]) — Full rank", "-"),
+        ("arch_2h_sigmoid_xavier_[64-32]", "Xavier init (Sigmoid [64-32]) — Full rank", "-"),
     ]
     for key, label, ls in keys:
         m = trained_models[key]
@@ -1287,18 +1339,31 @@ def _plot_b5_architectures_and_sklearn(df_ablation: pd.DataFrame, df_vs: pd.Data
     """Hình 5.2: So sánh các cấu hình kiến trúc MLP và đối chứng với sklearn.MLPClassifier."""
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.2), dpi=150)
 
-    df_plot = df_ablation.sort_values("val_ap", ascending=True)
+    df_plot = df_ablation.sort_values("val_ap", ascending=True).reset_index(drop=True)
     y_pos = np.arange(len(df_plot))
-    colors = ["#d9534f" if m in ("zero", "constant") else "#2b6cb0" for m in df_plot["init_method"]]
+    colors = ["#d9534f" if bool(dead) else "#2b6cb0" for dead in df_plot["symmetry_deadlock"]]
     axes[0].barh(y_pos, df_plot["val_ap"], color=colors, alpha=0.88)
     axes[0].set_yticks(y_pos)
-    axes[0].set_yticklabels(df_plot["experiment"], fontsize=8.5)
+    axes[0].set_yticklabels(df_plot["experiment"], fontsize=8)
     axes[0].set_xlabel("Validation AP (PR-AUC)")
-    axes[0].set_title("So sánh cấu hình kiến trúc, khởi tạo & L2 (NumpyMLP)")
-    axes[0].set_xlim(0.0, 1.0)
+    axes[0].set_title("Cấu hình kiến trúc, khởi tạo & hạng hiệu dụng W1")
+    axes[0].set_xlim(0.0, 1.08)
     axes[0].grid(axis="x", alpha=0.3)
-    for i, val in enumerate(df_plot["val_ap"]):
-        axes[0].text(val + 0.01, i, f"{val:.4f}", va="center", fontsize=8)
+    for i, row in df_plot.iterrows():
+        val = float(row["val_ap"])
+        rk = int(row["w1_effective_rank"])
+        tag = f"{val:.4f} (rank={rk})"
+        axes[0].text(val + 0.01, i, tag, va="center", fontsize=7.5)
+    from matplotlib.patches import Patch
+
+    axes[0].legend(
+        handles=[
+            Patch(facecolor="#2b6cb0", alpha=0.88, label="Phá vỡ đối xứng (He/Xavier, full rank)"),
+            Patch(facecolor="#d9534f", alpha=0.88, label="Tắc đối xứng (rank(W1) ≤ 1)"),
+        ],
+        fontsize=7.5,
+        loc="lower right",
+    )
 
     x = np.arange(len(df_vs))
     w = 0.34
@@ -1345,26 +1410,39 @@ def _plot_r3_comparison(splits: PreparedSplits, df_r3: pd.DataFrame, val_probs: 
     axes[0].grid(True, alpha=0.3)
     axes[0].legend(fontsize=8.5, loc="lower left")
 
-    # So sánh Chi phí R2 tại tau=0.5 (c=5) trước và sau hiệu chỉnh
+    # So sánh Chi phí R2 (c=5): Quy tắc Bayes (p_i * Amount_i > c) vs Ngưỡng toàn cục tối ưu tau*
     labels = [f"{r['strategy'].split(' ')[0]}\n({r['calibration'].split(' ')[0]})" for _, r in df_r3.iterrows()]
-    costs_05 = df_r3["r2_cost_tau05_c5"].to_numpy()
+    costs_bayes = df_r3["r2_cost_bayes_c5"].to_numpy()
     costs_opt = df_r3["r2_cost_opt_c5"].to_numpy()
     y_pos = np.arange(len(labels))
     h = 0.36
-    axes[1].barh(y_pos + h / 2, costs_05, height=h, label="Chi phí R2 tại τ = 0,5 (c = 5)", color="#e53e3e", alpha=0.82)
-    axes[1].barh(y_pos - h / 2, costs_opt, height=h, label="Chi phí R2 tại τ* tối ưu (c = 5)", color="#38a169", alpha=0.88)
+    axes[1].barh(
+        y_pos + h / 2,
+        costs_bayes,
+        height=h,
+        label="Chi phí Bayes: p_i·Amount_i > 5 (nhạy hiệu chỉnh)",
+        color="#e53e3e",
+        alpha=0.82,
+    )
+    axes[1].barh(
+        y_pos - h / 2,
+        costs_opt,
+        height=h,
+        label="Chi phí R2 tại τ* toàn cục tối ưu (c = 5)",
+        color="#38a169",
+        alpha=0.88,
+    )
     axes[1].set_yticks(y_pos)
     axes[1].set_yticklabels(labels, fontsize=7.5)
-    min_c = float(min(np.min(costs_05), np.min(costs_opt)))
-    max_c = float(max(np.max(costs_05), np.max(costs_opt)))
-    axes[1].set_xlim(max(0.0, min_c - 300.0), max_c + 320.0)
+    max_c = float(max(np.max(costs_bayes), np.max(costs_opt)))
+    axes[1].set_xlim(0.0, max_c * 1.16)
     axes[1].set_xlabel("Tổng chi phí R2 = Σ Amount_FN + 5 × N_alert (EUR)")
-    axes[1].set_title("Tác động của hiệu chỉnh xác suất đến Chi phí R2 (c = 5)")
+    axes[1].set_title("Tác động hiệu chỉnh xác suất lên Chi phí Bayes & R2 (c = 5)")
     axes[1].grid(axis="x", alpha=0.3)
-    axes[1].legend(fontsize=8, loc="lower right")
-    for i, (c05, copt) in enumerate(zip(costs_05, costs_opt)):
-        axes[1].text(c05 + 15.0, i + h / 2, f"{c05:.0f}", va="center", fontsize=7)
-        axes[1].text(copt + 15.0, i - h / 2, f"{copt:.0f}", va="center", fontsize=7)
+    axes[1].legend(fontsize=7.8, loc="lower right")
+    for i, (cb, copt) in enumerate(zip(costs_bayes, costs_opt)):
+        axes[1].text(cb + max_c * 0.01, i + h / 2, f"{cb:,.0f}", va="center", fontsize=7)
+        axes[1].text(copt + max_c * 0.01, i - h / 2, f"{copt:,.0f}", va="center", fontsize=7)
 
     fig.tight_layout()
     fig.savefig(RESULTS_FIGURES_DIR / "fig_5_3_r3_imbalance_comparison.png", bbox_inches="tight")
@@ -1382,7 +1460,7 @@ def _plot_r3_reliability_diagram(
     curves = [
         ("undersampling_raw", "Undersampling — Chưa hiệu chỉnh (p_s)", "#e53e3e", "o", "--"),
         ("undersampling_dal_pozzolo", f"Undersampling + Dal Pozzolo (β={beta_exact:.3f})", "#2b6cb0", "s", "-"),
-        ("undersampling_platt", "Undersampling + Platt Scaling", "#38a169", "^", "-."),
+        ("undersampling_platt", "Undersampling + Platt (5-fold OOF)", "#38a169", "^", "-."),
         ("baseline_unweighted", "Baseline (Unweighted BCE)", "#805ad5", "d", ":"),
     ]
     axes[0].plot([0, 1], [0, 1], "k--", linewidth=1.2, label="Hiệu chỉnh hoàn hảo (y = x)")
@@ -1517,8 +1595,19 @@ def run(seed: int = DEFAULT_SEED, data_path: Path | None = None) -> dict[str, An
     df_ablation, df_vs, trained_models, best_mlp = run_b5_3_and_b5_4_experiments(splits, seed=seed)
     print("\n--- Bảng 5.2: Khảo sát cấu hình NumpyMLP (Val) ---")
     print(
-        df_ablation[["experiment", "init_method", "activation", "best_epoch", "val_ap", "val_roc_auc", "val_brier"]]
-        .to_string(index=False)
+        df_ablation[
+            [
+                "experiment",
+                "init_method",
+                "optimizer",
+                "w1_effective_rank",
+                "symmetry_deadlock",
+                "best_epoch",
+                "val_ap",
+                "val_roc_auc",
+                "val_brier",
+            ]
+        ].to_string(index=False)
     )
     print("\n--- Bảng 5.3: Đối chứng NumpyMLP vs sklearn.MLPClassifier (Val) ---")
     print(
@@ -1536,10 +1625,19 @@ def run(seed: int = DEFAULT_SEED, data_path: Path | None = None) -> dict[str, An
         base_l2=best_mlp.l2_reg,
         seed=seed,
     )
-    print("\n--- Bảng 5.4: So sánh R3 & Hiệu chỉnh xác suất (Val gốc) ---")
+    print("\n--- Bảng 5.4: So sánh R3 & Hiệu chỉnh xác suất (Val gốc, Platt/Isotonic 5-fold OOF) ---")
     print(
-        df_r3[["strategy", "calibration", "val_ap", "val_roc_auc", "val_brier", "r2_cost_tau05_c5", "r2_cost_opt_c5"]]
-        .to_string(index=False)
+        df_r3[
+            [
+                "strategy",
+                "calibration",
+                "val_ap",
+                "val_roc_auc",
+                "val_brier",
+                "r2_cost_opt_c5",
+                "r2_cost_bayes_c5",
+            ]
+        ].to_string(index=False)
     )
 
     # Xuất biểu đồ & bàn giao dự đoán cho Task 4
