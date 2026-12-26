@@ -8,16 +8,16 @@
 
 ## 1. Danh sách đầu việc kỹ thuật
 
-- [ ] **[Mới]** Tự cài đặt **MLP** hoàn toàn bằng NumPy thuần trong `src/mlp.py` (KHÔNG dùng `autograd` hay PyTorch/TensorFlow/Keras): lan truyền thuận dạng lô ma trận (`forward`), lan truyền ngược theo `delta^(l)` đúng công thức `BP1`–`BP4` (`backward`), lấy mẫu **mini-batch phân tầng** (stratified mini-batch) bảo đảm mỗi lô đều chứa cả 2 lớp (`Class = 0` và `Class = 1`), tầng ra `sigmoid` + `BCE` có trọng số lớp.
-- [ ] **[Mới]** Cài đặt **kiểm tra gradient bằng sai phân hữu hạn** (central finite differences trên `float64`) cho toàn bộ ma trận trọng số `W^(l)` và vector `b^(l)` trên ít nhất **2 kiến trúc khác nhau**, trong đó có ít nhất **1 kiến trúc `>= 2` tầng ẩn**.
-- [ ] **[Mới]** Thực nghiệm tối thiểu **3 cấu hình kiến trúc** (thay đổi chiều sâu & độ rộng), so sánh khởi tạo **hằng số / bằng 0** (phá vỡ đối xứng) vs **Xavier / He**, hỗ trợ ít nhất **2 hàm kích hoạt ẩn** (`ReLU`, `tanh`, `sigmoid`), áp dụng chính quy hóa `L2` và dừng sớm (**early stopping**) theo `AP` trên tập `val`.
-- [ ] **[Mới]** Đối chứng MLP tự cài đặt với `sklearn.neural_network.MLPClassifier` trên cùng kiến trúc, hàm kích hoạt và các siêu tham số tương đương (so sánh quỹ đạo/mức hội tụ và `AP` / `ROC-AUC` trên `val`).
-- [ ] **[Sửa]** Triển khai đầy đủ yêu cầu **R3** (mọi kỹ thuật tái lấy mẫu **chỉ áp dụng trên tập `train`**, tuyệt đối giữ nguyên `val` và `test` phản ánh tỉ lệ mất cân bằng thực tế): so sánh có hệ thống 3 chiến lược:
+- [x] **[Mới]** Tự cài đặt **MLP** hoàn toàn bằng NumPy thuần trong `src/mlp.py` (KHÔNG dùng `autograd` hay PyTorch/TensorFlow/Keras): lan truyền thuận dạng lô ma trận (`forward`), lan truyền ngược theo `delta^(l)` đúng công thức `BP1`–`BP4` (`backward`), lấy mẫu **mini-batch phân tầng** (stratified mini-batch) bảo đảm mỗi lô đều chứa cả 2 lớp (`Class = 0` và `Class = 1`), tầng ra `sigmoid` + `BCE` có trọng số lớp.
+- [x] **[Mới]** Cài đặt **kiểm tra gradient bằng sai phân hữu hạn** (central finite differences trên `float64`) cho toàn bộ ma trận trọng số `W^(l)` và vector `b^(l)` trên ít nhất **2 kiến trúc khác nhau**, trong đó có ít nhất **1 kiến trúc `>= 2` tầng ẩn**.
+- [x] **[Mới]** Thực nghiệm tối thiểu **3 cấu hình kiến trúc** (thay đổi chiều sâu & độ rộng), so sánh khởi tạo **hằng số / bằng 0** (phá vỡ đối xứng) vs **Xavier / He**, hỗ trợ ít nhất **2 hàm kích hoạt ẩn** (`ReLU`, `tanh`, `sigmoid`), áp dụng chính quy hóa `L2` và dừng sớm (**early stopping**) theo `AP` trên tập `val`.
+- [x] **[Mới]** Đối chứng MLP tự cài đặt với `sklearn.neural_network.MLPClassifier` trên cùng kiến trúc, hàm kích hoạt và các siêu tham số tương đương (so sánh quỹ đạo/mức hội tụ và `AP` / `ROC-AUC` trên `val`).
+- [x] **[Sửa]** Triển khai đầy đủ yêu cầu **R3** (mọi kỹ thuật tái lấy mẫu **chỉ áp dụng trên tập `train`**, tuyệt đối giữ nguyên `val` và `test` phản ánh tỉ lệ mất cân bằng thực tế): so sánh có hệ thống 3 chiến lược:
   1. **Trọng số lớp** trong hàm mất mát BCE (`class_weight` / `pos_weight`);
   2. **Undersampling** lớp đa số theo tỉ lệ giữ `beta`;
   3. **Oversampling / SMOTE** (sinh mẫu tổng hợp chỉ từ `train`).
-- [ ] **[Mới]** Triển khai **hiệu chỉnh xác suất hậu nghiệm** (trọng tâm công thức **Dal Pozzolo** $p = \frac{\beta p_s}{\beta p_s - p_s + 1}$ cho mô hình huấn luyện trên dữ liệu undersampling, có thể đối chứng thêm Platt Scaling / Isotonic Regression khớp trên `val`); vẽ **Reliability Diagram** (biểu đồ độ tin cậy) và tính **điểm Brier (Brier score)** trước vs sau hiệu chỉnh.
-- [ ] **[Mới]** Bổ sung thử nghiệm phân tích phân phối điểm xác suất thô/hiệu chỉnh và quá trình huấn luyện vào `notebooks/eda.ipynb`.
+- [x] **[Mới]** Triển khai **hiệu chỉnh xác suất hậu nghiệm** (trọng tâm công thức **Dal Pozzolo** $p = \frac{\beta p_s}{\beta p_s - p_s + 1}$ cho mô hình huấn luyện trên dữ liệu undersampling, có thể đối chứng thêm Platt Scaling / Isotonic Regression khớp trên `val`); vẽ **Reliability Diagram** (biểu đồ độ tin cậy) và tính **điểm Brier (Brier score)** trước vs sau hiệu chỉnh.
+- [x] **[Mới]** Bổ sung thử nghiệm phân tích phân phối điểm xác suất thô/hiệu chỉnh và quá trình huấn luyện vào `notebooks/eda.ipynb`.
 
 ---
 
