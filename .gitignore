@@ -1,24 +1,30 @@
-# Data (keep folder structure via .gitkeep; never commit raw/processed datasets)
+# Dữ liệu gốc trong data/ để trống khi nộp; chỉ giữ download_data.py và .gitkeep
 data/*
-!data/raw/
-!data/clean/
-data/raw/*
-!data/raw/.gitkeep
-data/clean/*
-!data/clean/.gitkeep
-data/**/*.csv
-data/**/*.parquet
+!data/.gitkeep
+!data/download_data.py
+*.csv
 *.parquet
+*.npz
+*.zip
+*.xls
+*.xlsx
 
-# Model binaries/checkpoints
-outputs/models/*
-!outputs/models/.gitkeep
-*.pkl
+# Kết quả trong results/ (giữ cấu trúc thư mục, hình ảnh và bảng nhỏ để truy vết Phụ lục D)
+!results/
+!results/figures/
+!results/figures/.gitkeep
+!results/figures/*.png
+!results/tables/
+!results/tables/.gitkeep
+!results/tables/*.csv
+
+# Tệp mô hình, thư mục tạm và dữ liệu cũ cục bộ
+outputs/
 *.joblib
+*.pkl
 *.model
-*.cbm
 
-# Python & virtual environments
+# Môi trường Python & Jupyter / pytest cache
 __pycache__/
 *.py[cod]
 *$py.class
@@ -27,14 +33,12 @@ __pycache__/
 .venv/
 venv/
 env/
-
-# Jupyter & testing caches
 .ipynb_checkpoints/
 .pytest_cache/
 .coverage
 htmlcov/
 
-# OS & editor artifacts
+# Tệp hệ điều hành & IDE
 .DS_Store
 Thumbs.db
 .vscode/

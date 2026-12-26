@@ -1,21 +1,19 @@
-# Core data & config
+# Ngôn ngữ khuyến nghị: Python 3.10 trở lên (Học phần 004295 - Học máy nâng cao)
+# Các phần lõi (GD/SGD/mini-batch/momentum, PLA/Pocket, MLP/BP, PCA/LDA) tự cài đặt bằng NumPy thuần.
+
 numpy>=1.26
 pandas>=2.2
-pyarrow>=15.0
-PyYAML>=6.0
-
-# Machine learning, statistics & association rules (Học phần 004759)
-scikit-learn>=1.4
-mlxtend>=0.23
-statsmodels>=0.14
-joblib>=1.3
-
-# Visualization & notebooks
+scipy>=1.12
 matplotlib>=3.8
 seaborn>=0.13
+
+# Dùng cho tiền xử lý, chia dữ liệu, chỉ số đánh giá, đối chứng (B3.4, B5.5, B6.3) và lấy mẫu (R3)
+scikit-learn>=1.4
+imbalanced-learn>=0.12
+joblib>=1.3
+
+# Notebook, kiểm thử và demo tùy chọn (Mục 6.5 điểm khuyến khích)
 ipykernel>=6.29
 jupyter>=1.0
-
-# Demo & testing
-streamlit>=1.32
 pytest>=8.0
+streamlit>=1.32

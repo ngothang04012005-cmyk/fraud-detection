@@ -1,47 +1,16 @@
-# Task 3 — Nguyễn Ngọc Bình (TV3: Khối C & D — Trực quan hóa & Luật kết hợp)
+# Task 3 — Nguyễn Ngọc Bình (TV3: EDA & Mạng Neural Nhiều Lớp `B5`)
 
-- **Vai trò:** Phụ trách trực quan hóa dữ liệu/kết quả (Khối C) và khai phá mẫu thường xuyên, luật kết hợp, tương quan (Khối D) cho học phần **Phân tích và trực quan hóa dữ liệu (`004759`)**.
-- **Nhánh Git đề xuất:** `feat/tv3-khoi-c-d`
+- **Hồ sơ:** `HMNC_BCCD_N19_De1` (`G = 19`, `SEED = 2045`)
+- **Module phụ trách:** [`src/mlp.py`](../src/mlp.py), [`notebooks/eda.ipynb`](../notebooks/eda.ipynb)
 
----
+## Đầu việc chi tiết
 
-## Phần A — Khối C: Trực quan hóa dữ liệu (`notebooks/eda.ipynb`, `src/03_plots.py`, Tuần 2 & Tuần 4)
+### 1. EDA khám phá dữ liệu (`notebooks/eda.ipynb`, phối hợp TV1 cho B1.3)
+- [ ] Khám phá thống kê mô tả, phân bố lớp `Class` (`0,172%` gian lận), phân bố `Time` và `Amount` (thang log), trùng lặp dữ liệu; xuất ít nhất **4 hình EDA** có nhận xét định lượng vào `results/figures/` (B1.3).
 
-### Đầu vào
-- Dữ liệu trong `data/clean/` và bảng kết quả mô hình trong `outputs/tables/`
-
-### Đầu việc chi tiết
-- [ ] **Thiết kế ít nhất 8 biểu đồ thuộc 4 loại trở lên:**
-  1. Biểu đồ **phân bố**
-  2. Biểu đồ **quan hệ giữa các biến**
-  3. Biểu đồ **so sánh theo nhóm hoặc theo thời gian**
-  4. Biểu đồ **kết quả mô hình** (ma trận nhầm lẫn, cụm hoặc dự báo chuỗi thời gian...)
-- [ ] **Chuẩn hóa trình bày & Nhận xét:**
-  - Mỗi biểu đồ lưu trong `outputs/figures/*.png` phải có **tiêu đề, nhãn trục, đơn vị, chú giải** đầy đủ.
-  - Viết nhận xét định lượng dựa trên số liệu thật vào `report/nhan_xet_bieu_do.md` (mỗi hình trả lời rõ một câu hỏi).
-
----
-
-## Phần B — Khối D: Mẫu thường xuyên, Luật kết hợp & Tương quan (`src/04_rules.py`, Tuần 2)
-
-### Đầu vào
-- Dữ liệu huấn luyện trong `data/clean/`
-
-### Đầu việc chi tiết
-- [ ] **Rời rạc hóa & Tìm tập mục thường xuyên:**
-  - Rời rạc hóa các thuộc tính phù hợp trên tập huấn luyện.
-  - Chạy **Apriori hoặc FP-growth** (`mlxtend`) tìm tập mục thường xuyên.
-- [ ] **Sinh luật kết hợp & Diễn giải:**
-  - Sinh luật với đầy đủ `support`, `confidence`, `lift` → lưu `outputs/tables/rules.csv`.
-  - Diễn giải ít nhất **5 luật** tiêu biểu phục vụ bài toán.
-- [ ] **Phân tích tương quan:**
-  - Tính và vẽ ma trận tương quan giữa các thuộc tính → `outputs/tables/feature_correlations.csv`, `outputs/figures/rules_*.png`.
-
----
-
-## Sản phẩm bàn giao & Tiêu chí nghiệm thu
-
-| Hạng mục | Đường dẫn sản phẩm | Tiêu chí nghiệm thu |
-| :--- | :--- | :--- |
-| Trực quan hóa (Khối C) | `notebooks/eda.ipynb`, `src/03_plots.py`, `outputs/figures/*.png`, `report/nhan_xet_bieu_do.md` | >= 8 biểu đồ thuộc >= 4 loại; đủ tiêu đề, nhãn trục, đơn vị và nhận xét |
-| Luật & Tương quan (Khối D) | `src/04_rules.py`, `outputs/tables/rules.csv`, `feature_correlations.csv`, `outputs/figures/rules_*.png` | Luật có `support`, `confidence`, `lift`; diễn giải >= 5 luật; có phân tích tương quan |
+### 2. B5 — Mạng Neural Nhiều Lớp & Lan truyền ngược tự cài đặt (`src/mlp.py`)
+- [ ] **Tự cài đặt bằng NumPy thuần** (không dùng autograd/PyTorch cho phần lõi): lan truyền thuận dạng lô (ma trận), lan truyền ngược sai số theo $\delta^{(l)}$ (`BP1–BP4`), mini-batch **phân tầng** để mỗi lô luôn có đủ cả 2 lớp; tầng ra `sigmoid` + hàm mất mát BCE có trọng số lớp; hỗ trợ ít nhất 2 hàm kích hoạt ẩn (`sigmoid`, `tanh`, `ReLU`) (B5.1).
+- [ ] Kiểm tra gradient bằng sai phân hữu hạn cho **toàn bộ tham số** trên $\ge 2$ kiến trúc (trong đó có ít nhất 1 kiến trúc $\ge 2$ tầng ẩn), lập bảng sai số tương đối theo từng ma trận trọng số đảm bảo $\le 10^{-6}$ (`float64`) (B5.2).
+- [ ] Thực nghiệm kiến trúc và khởi tạo: thử $\ge 3$ cấu hình độ rộng/sâu; so sánh khởi tạo bằng `0` / hằng số với `Xavier`/`He` và $\ge 2$ hàm kích hoạt ẩn; giải thích hiện tượng đối xứng, bão hòa và gradient biến mất (B5.3).
+- [ ] Thực nghiệm tối ưu và chính quy hóa: so sánh tối thiểu SGD mini-batch và momentum tự cài đặt; thử L2 và dừng sớm (early stopping, khuyến khích dropout); vẽ đường cong học `train – val` và chẩn đoán quá khớp/thiếu khớp (chọn siêu tham số chỉ trên `val`) (B5.4).
+- [ ] Đối chứng kết quả cùng kiến trúc & siêu tham số với `sklearn.neural_network.MLPClassifier` (hoặc `PyTorch`) và giải thích nguyên nhân chênh lệch (B5.5).

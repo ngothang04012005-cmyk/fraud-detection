@@ -1,44 +1,23 @@
-# Task 1 — Ngô Văn Thắng (TV1: Nhóm trưởng, Khối A, F & H)
+# Task 1 — Ngô Văn Thắng (TV1: Nhóm trưởng, `B1`, `B6`, `B10`)
 
-- **Vai trò:** Nhóm trưởng — điều phối chung, phụ trách **Khối A** (bài toán & quy trình), **Khối F** (Phân cụm hoặc Chuỗi thời gian khi giảng viên duyệt) và **Khối H** (hồ sơ nhóm, demo, báo cáo & slide) cho học phần **Phân tích và trực quan hóa dữ liệu (`004759`)**.
-- **Nhánh Git đề xuất:** `feat/tv1-khoi-a-h`, `feat/tv1-khoi-f`
+- **Hồ sơ:** `HMNC_BCCD_N19_De1` (`G = 19`, `SEED = 2045`)
+- **Module phụ trách:** [`src/data_prep.py`](../src/data_prep.py), [`src/features.py`](../src/features.py), [`run_all.py`](../run_all.py), [`README.md`](../README.md), [`report/`](../report/README.md)
 
----
+## Đầu việc chi tiết
 
-## Phần A — Khối A & Khối H (Tuần 1 và Tuần 4)
+### 1. B1 — Bài toán, dữ liệu, EDA và chia tập 60/20/20 (`src/data_prep.py`)
+- [ ] Chạy `python data/download_data.py` tải `data/creditcard.csv` (OpenML `data_id=1597`), ghi ngày tải, kích thước (bytes) và SHA-256 vào `README.md`.
+- [ ] Phát biểu bài toán nghiệp vụ (B1.1): người dùng, chi phí sai lầm cụ thể, lý do chọn **AP** làm chỉ số chính (không dùng accuracy vì mẫu hợp lệ chiếm ~99,83%).
+- [ ] Lập từ điển dữ liệu đầy đủ 31 biến và phối hợp TV3 vẽ $\ge 4$ hình EDA có nhận xét định lượng (B1.2, B1.3).
+- [ ] Xử lý các bản ghi trùng lặp hoàn toàn (không để bản trùng nằm ở hai tập khác nhau), sắp xếp theo `Time` và chia 60/20/20 theo thời gian (`train` / `val` / `test`, không xáo trộn); chuẩn hóa z-score `Time`, `Amount` chỉ fit trên `train` (B1.4).
 
-### Đầu việc chi tiết
-- [ ] **Tuần 1 — Đăng ký đề tài, câu hỏi & quy trình phân tích (Khối A):**
-  - Chốt đề tài & nguồn dữ liệu với giảng viên (đảm bảo tối thiểu 5.000 bản ghi và 8 thuộc tính).
-  - Điền đầy đủ Phiếu đăng ký (Phụ lục A), kế hoạch 4 tuần & bảng rủi ro (Phụ lục B) trong [`docs/HO_SO_NHOM.md`](HO_SO_NHOM.md).
-  - Mô tả bối cảnh, người dùng, ít nhất **3 câu hỏi phân tích** và giải thích cách áp dụng quy trình (**CRISP-DM**, KDD hoặc SEMMA).
-- [ ] **Tuần 4 — Demo, Hồ sơ nhóm, Báo cáo & Slide (Khối H):**
-  - Hoàn thiện giao diện demo chạy được tại [`app/streamlit_app.py`](../app/streamlit_app.py).
-  - Biên soạn báo cáo thuyết minh **20–30 trang** A4 (`report/bao_cao.docx`, `report/bao_cao.pdf`) theo cấu trúc 7 chương + phụ lục.
-  - Biên soạn slide **10–12 trang** (`report/slide.pptx`).
-  - Tổng hợp Phụ lục C (bảng tự đánh giá đóng góp có xác nhận cả nhóm) và mục khai báo công cụ AI đã dùng.
+### 2. B6 — Đặc trưng mới, Fisher, PCA & LDA tự cài đặt (`src/features.py`)
+- [ ] Phân tích thang đo và tính tiêu chí Fisher cho từng đặc trưng gốc; kiểm chứng `V1–V28` đúng là thành phần chính (trung bình ~0, tương quan gần đường chéo, phương sai giảm dần) (B6.1).
+- [ ] Tạo $\ge 5$ đặc trưng mới (giờ `sin/cos` từ `Time` kèm kiểm chứng giả định mốc 0 giờ, `log(1 + Amount)`, cờ ban đêm, khoảng cách Mahalanobis của `V1–V28` đến tâm lớp hợp lệ fit trên `train`, mật độ giao dịch toàn hệ thống trong cửa sổ quá khứ), lập bảng Fisher trước/sau (B6.2).
+- [ ] **Tự cài đặt bằng NumPy thuần** `PCA` (khớp `sklearn` đến $10^{-6}$, giải thích $\ge 2$ PC qua loadings, sai số tái tạo) và `LDA` hai lớp (B6.3, B6.4).
+- [ ] Chọn đặc trưng theo $\ge 2$ họ (lọc / bọc / nhúng) và lập bảng so sánh 4 bộ đặc trưng trên cùng mô hình với khoảng tin cậy/độ lệch chuẩn (B6.5).
 
----
-
-## Phần B — Khối F: Phân cụm hoặc Chuỗi thời gian (Tuần 3, sau khi giảng viên duyệt)
-
-### Đầu vào
-- `data/clean/*.parquet` (từ TV2)
-
-### Đầu việc chi tiết
-- [ ] **Lựa chọn kỹ thuật Chương 5 phù hợp với dữ liệu (`src/07_cluster_or_ts.py`):**
-  - Áp dụng **Phân cụm** (k-means / phân cụm phân cấp) hoặc **Chuỗi thời gian** (phân rã xu hướng/mùa vụ, trung bình trượt, dự báo) tùy theo đề tài được giảng viên duyệt.
-  - Giải thích rõ cách chọn tham số (ví dụ: phương pháp khuỷu tay & hệ số silhouette cho số cụm $k$, hoặc độ dài cửa sổ thời gian).
-- [ ] **Xuất kết quả & trực quan hóa Khối F:**
-  - Xuất bảng kết quả sang `outputs/tables/block_f_results.csv` và biểu đồ vào `outputs/figures/block_f_*.png`.
-  - Phối hợp TV4 bổ sung phần đánh giá kỹ thuật Khối F (và 1 nội dung mở rộng theo quy định nhóm 4 người).
-
----
-
-## Sản phẩm bàn giao & Tiêu chí nghiệm thu
-
-| Hạng mục | Đường dẫn sản phẩm | Tiêu chí nghiệm thu |
-| :--- | :--- | :--- |
-| Khối A & Hồ sơ nhóm | `docs/HO_SO_NHOM.md`, `README.md`, `requirements.txt` | Đủ Phiếu đăng ký, >=3 câu hỏi, quy trình, kế hoạch, rủi ro, đóng góp 100% |
-| Khối F (Cụm / Chuỗi thời gian) | `src/07_cluster_or_ts.py`, `outputs/tables/block_f_results.csv`, `outputs/figures/block_f_*.png` | Đúng kỹ thuật Chương 5 đã duyệt; có giải thích cách chọn tham số |
-| Demo, Báo cáo & Slide | `app/streamlit_app.py`, `report/bao_cao.docx`, `report/bao_cao.pdf`, `report/slide.pptx` | Demo chạy không lỗi; báo cáo 20–30 trang, slide 10–12 trang, số liệu khớp mã nguồn |
+### 3. B2, B10 & Báo cáo tổng hợp
+- [ ] Phối hợp viết Chương 2 Cơ sở lý thuyết (`B2.1`) và $\ge 1$ suy dẫn tự viết từng bước (`B2.2`, ví dụ hướng chiếu PCA hoặc gradient BCE có trọng số).
+- [ ] Hoàn thiện `run_all.py --seed 2045` chạy lại toàn bộ trong $\le 60$ phút; ghép báo cáo `HMNC_BCCD_N19_De1.docx`/`.pdf` (thân `25–35` trang), slide $\le 15$ trang, Phụ lục B (có chữ ký), Phụ lục C (khai báo AI) và Phụ lục D (truy vết số liệu).
+- [ ] *(Điểm thưởng +0,25đ, tùy chọn)* Tích hợp giao diện demo Streamlit/Gradio kèm chỉ số trôi dữ liệu PSI (Mục 6.5).

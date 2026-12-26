@@ -1,53 +1,23 @@
-# Đồ án Báo cáo Chuyên đề — Phân tích và Trực quan hóa Dữ liệu (004759)
+# HMNC_BCCD_N19_De1 — Phát hiện giao dịch gian lận thẻ tín dụng
 
-Dự án thực hiện trọn vẹn 8 khối nội dung (Khối A–H) theo đề cương học phần **Phân tích và trực quan hóa dữ liệu (`004759`)**, tập trung vào các kỹ thuật cốt lõi của học phần: tiền xử lý dữ liệu, trực quan hóa ít nhất 8 biểu đồ (4 nhóm), luật kết hợp & tương quan, ít nhất 2 mô hình Chương 4 (ví dụ Cây quyết định, Random Forest), phân cụm hoặc chuỗi thời gian (Khối F, chờ giảng viên duyệt), kiểm thử & hồ sơ làm việc nhóm.
+Đồ án Báo cáo Chuyên đề học phần **Học máy nâng cao** (`004295`, Trường Đại học Điện lực).  
+- **Mã nhóm:** `G = 19` (`N19`)  
+- **Hạt giống bắt buộc:** `SEED = 2026 + G = 2045`  
+- **Đề tài:** Đề 1 — Phát hiện giao dịch gian lận thẻ tín dụng *(fintech)*
 
 ## Thành viên nhóm (4 thành viên)
 
-| Thành viên | Họ và tên | Vai trò chính | Khối & Module phụ trách |
-| :--- | :--- | :--- | :--- |
-| **TV1** | **Ngô Văn Thắng** | Nhóm trưởng, Khối A, F & H | `src/utils.py`, `src/07_cluster_or_ts.py`, `app/streamlit_app.py`, `docs/`, `report/` |
-| **TV2** | **Đặng Trần Hà** | Khối B — Dữ liệu & Tiền xử lý | `src/01_clean.py`, `src/02_features.py` |
-| **TV3** | **Nguyễn Ngọc Bình** | Khối C & D — Trực quan hóa & Luật kết hợp | `notebooks/eda.ipynb`, `src/03_plots.py`, `src/04_rules.py` |
-| **TV4** | **Tạ Huy Hoàng** | Khối E & G — Mô hình Chương 4 & Kiểm thử | `src/05_models.py`, `src/06_eval.py`, `tests/test_no_leakage.py` |
+| STT | Họ và tên | Vai trò & Khối phụ trách chính | Module mã nguồn |
+| :---: | :--- | :--- | :--- |
+| 1 | **Ngô Văn Thắng** | Nhóm trưởng — Chia dữ liệu, Đặc trưng & PCA/LDA (`B1`, `B6`, `B10`) | `src/data_prep.py`, `src/features.py`, `run_all.py`, `report/` |
+| 2 | **Đặng Trần Hà** | Tối ưu tuyến tính & Perceptron/Pocket (`B3`, `B4`) | `src/optim_linear.py`, `src/perceptron.py` |
+| 3 | **Nguyễn Ngọc Bình** | Mạng neural nhiều lớp & Lan truyền ngược (`B5`) | `src/mlp.py`, `notebooks/eda.ipynb` |
+| 4 | **Tạ Huy Hoàng** | Đánh giá, Yêu cầu riêng R1–R4 & Tính tay đối chiếu (`B7`, `B8`, `B9`) | `src/evaluate.py`, `src/hand_calc.py`, `tests/test_core_algorithms.py` |
 
-Chi tiết phân công xem tại [`docs/`](docs/) và hồ sơ nhóm tại [`docs/HO_SO_NHOM.md`](docs/HO_SO_NHOM.md).
+## 1. Phiên bản Python và cài đặt thư viện
 
-## Cấu trúc thư mục
-
-```text
-├── README.md                 # Hướng dẫn cài đặt và chạy
-├── requirements.txt          # Thư viện Python cho học phần 004759
-├── .gitignore                # Bỏ qua data/, outputs/models/, *.parquet, .venv/
-├── configs/
-│   └── config.yaml           # Đường dẫn, tham số chia tập và thuật toán
-├── data/
-│   ├── raw/                  # Dữ liệu gốc (chỉ đọc, không sửa)
-│   └── clean/                # Dữ liệu đã làm sạch & biến đổi (.parquet)
-├── notebooks/
-│   └── eda.ipynb             # Khám phá và thử nghiệm dữ liệu
-├── src/
-│   ├── utils.py              # Đọc config, hàm dùng chung
-│   ├── 01_clean.py           # Khối B: Làm sạch & từ điển dữ liệu (TV2)
-│   ├── 02_features.py        # Khối B: Chuyển hóa, chuẩn hóa, chọn thuộc tính/PCA (TV2)
-│   ├── 03_plots.py           # Khối C: Ít nhất 8 biểu đồ (4 nhóm) (TV3)
-│   ├── 04_rules.py           # Khối D: Apriori / FP-growth & tương quan (TV3)
-│   ├── 05_models.py          # Khối E: Mô hình Chương 4 (Decision Tree, Random Forest...) (TV4)
-│   ├── 06_eval.py            # Khối G: Độ đo, bảng ca kiểm thử, phân tích lỗi (TV4)
-│   └── 07_cluster_or_ts.py   # Khối F: Phân cụm hoặc chuỗi thời gian (TV1)
-├── tests/
-│   └── test_no_leakage.py    # Kiểm tra cấu hình và chống rò rỉ dữ liệu
-├── app/
-│   └── streamlit_app.py      # Demo chạy được (Khối H)
-├── outputs/
-│   ├── figures/              # Biểu đồ xuất ra (.png)
-│   ├── tables/               # Bảng thống kê, luật, metrics, ca kiểm thử (.csv)
-│   └── models/               # Mô hình đã huấn luyện (bị .gitignore)
-├── report/                   # Báo cáo thuyết minh (20–30 trang), slide (10–12 trang)
-└── docs/                     # Hồ sơ nhóm (Phụ lục A–D) và 4 task thành viên
-```
-
-## Cài đặt môi trường
+- **Phiên bản Python khuyến nghị:** Python 3.10 trở lên (môi trường kiểm thử trên máy: Python `3.14.10`).
+- **Cài đặt môi trường và thư viện:**
 
 ```bash
 python -m venv .venv
@@ -59,20 +29,78 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## Quy trình chạy (sau khi chốt dữ liệu với giảng viên)
+## 2. Nguồn dữ liệu và cách đặt tệp vào `data/`
 
-1. Đặt tệp dữ liệu gốc đã được duyệt vào `data/raw/` và khai báo tên tệp, cột mục tiêu trong `configs/config.yaml`.
-2. Chạy lần lượt các bước:
+- **Tên bộ dữ liệu:** Credit Card Fraud Detection — Machine Learning Group, Đại học Tự do Bruxelles (ULB) & Worldline (bài báo gốc: Dal Pozzolo et al., 2015 `[4]`).
+- **Quy mô:** `284.807` giao dịch (`492` giao dịch gian lận = `0,172%`; 31 cột: `Time`, `V1`–`V28`, `Amount`, `Class`).
+- **Giấy phép:** Database Contents License (DbCL) v1.0.
+- **Đường dẫn gốc:**
+  - OpenML (không cần đăng nhập): https://www.openml.org/d/1597 (`fetch_openml(data_id=1597)`)
+  - Kaggle: https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
+- **Thông tin tệp dữ liệu đã dùng** *(chạy `python data/download_data.py` để tự động tải và in chính xác thông số)*:
+  - **Ngày tải:** `[TODO: Tự điền từ output của download_data.py]`
+  - **Đường dẫn cục bộ:** `data/creditcard.csv` *(thư mục `data/` để trống khi nộp)*
+  - **Kích thước tệp (bytes):** `[TODO: Tự điền từ output của download_data.py]`
+  - **Mã băm SHA-256:** `[TODO: Tự điền từ output của download_data.py]`
 
 ```bash
-python -m src.01_clean          # Khối B: Làm sạch & từ điển dữ liệu (TV2)
-python -m src.02_features       # Khối B: Chuyển hóa, chuẩn hóa, chọn thuộc tính (TV2)
-python -m src.03_plots          # Khối C: Sinh >= 8 biểu đồ thuộc 4 nhóm (TV3)
-python -m src.04_rules          # Khối D: Luật kết hợp & ma trận tương quan (TV3)
-python -m src.05_models         # Khối E: Mô hình Chương 4 & tinh chỉnh tham số (TV4)
-python -m src.07_cluster_or_ts  # Khối F: Phân cụm hoặc chuỗi thời gian (TV1)
-python -m src.06_eval           # Khối G: Đánh giá, bảng ca kiểm thử & phân tích lỗi (TV4)
-
-pytest -v tests/test_no_leakage.py
-streamlit run app/streamlit_app.py
+python data/download_data.py
 ```
+
+## 3. Cấu trúc thư mục mã nguồn (theo Phụ lục 2)
+
+```text
+HMNC_BCCD_N19_De1/
+├── README.md                     # Môi trường, cách tải dữ liệu, lệnh chạy lại, bảng ánh xạ
+├── requirements.txt              # Danh sách thư viện
+├── run_all.py                    # Chạy lại toàn bộ kết quả bằng một lệnh (--seed 2045)
+├── data/                         # Để trống dữ liệu lớn khi nộp
+│   └── download_data.py          # Tải dữ liệu (OpenML 1597), in kích thước và mã băm SHA-256
+├── src/
+│   ├── __init__.py               # Hằng số GROUP_ID=19, DEFAULT_SEED=2045 và đường dẫn chung
+│   ├── data_prep.py              # Đọc, xử lý trùng lặp, chia 60/20/20 theo Time (SEED = 2045)
+│   ├── features.py               # Đặc trưng mới, Fisher, PCA & LDA tự cài đặt bằng NumPy
+│   ├── optim_linear.py           # GD, SGD, mini-batch, momentum tự cài đặt + đối chứng sklearn
+│   ├── perceptron.py             # PLA, Pocket, kiểm tra khả tách tuyến tính (linprog)
+│   ├── mlp.py                    # MLP forward, backward (BP1–BP4), kiểm tra gradient, train
+│   ├── evaluate.py               # Chỉ số AP/ROC-AUC, R1–R4, bootstrap 95%, phân tích lỗi
+│   └── hand_calc.py              # Chọn 6 mẫu theo SEED=2045 và in kết quả đối chiếu Phụ lục A
+├── notebooks/
+│   └── eda.ipynb                 # Khám phá dữ liệu và phân tích bổ sung
+├── results/
+│   ├── figures/                  # Hình xuất ra đặt tên theo số hình trong báo cáo
+│   └── tables/                   # Bảng xuất ra đặt tên theo số bảng trong báo cáo
+├── tests/
+│   └── test_core_algorithms.py   # Kiểm thử SEED, chọn mẫu tính tay và kiểm tra gradient
+├── docs/                         # Phân công, bảng truy vết (Phụ lục D), khai báo AI, 4 task
+└── report/                       # Báo cáo HMNC_BCCD_N19_De1 (.docx/.pdf) và slide
+```
+
+## 4. Lệnh chạy lại toàn bộ kết quả
+
+```bash
+# 1. Tải dữ liệu vào data/creditcard.csv và lấy thông tin SHA-256
+python data/download_data.py
+
+# 2. Chạy toàn bộ pipeline với SEED = 2045 (2026 + 19)
+python run_all.py --seed 2045
+
+# 3. Chạy bộ kiểm thử lõi
+pytest -v tests/test_core_algorithms.py
+```
+
+- **Thời gian chạy ước tính trên máy nhóm:** `[TODO: Ghi nhận thời gian thực tế sau khi hoàn thiện và chạy toàn bộ (yêu cầu <= 60 phút)]`.
+
+## 5. Bảng ánh xạ tệp kết quả với Hình & Bảng trong báo cáo (Phụ lục D)
+
+> **TODO:** Cập nhật đầy đủ tên tệp thực tế trong `results/figures/` và `results/tables/` khi các bước thực nghiệm hoàn tất.
+
+| Số Hình / Bảng trong báo cáo | Tệp kết quả (`results/`) | Tệp & hàm sinh ra kết quả |
+| :---: | :--- | :--- |
+| Hình 1.1–1.4 (EDA — B1.3) | `results/figures/fig_1_*.png` | `notebooks/eda.ipynb` / `src/data_prep.py` |
+| Bảng 1.1 (Kích thước & tỉ lệ gian lận tập chia) | `results/tables/table_1_1_split_summary.csv` | `src/data_prep.py` |
+| Bảng 3.1–3.2 (Đặc trưng mới, Fisher, PCA, LDA) | `results/tables/table_3_*.csv` | `src/features.py` |
+| Hình 4.1–4.3 & Bảng 4.x (GD, LR, PLA, Pocket) | `results/figures/fig_4_*.png`, `results/tables/table_4_*.csv` | `src/optim_linear.py`, `src/perceptron.py` |
+| Hình 5.x & Bảng 5.x (MLP & Grad Check) | `results/figures/fig_5_*.png`, `results/tables/table_5_*.csv` | `src/mlp.py` |
+| Hình 6.x & Bảng 6.x (R1–R4, Bootstrap 95%) | `results/figures/fig_6_*.png`, `results/tables/table_6_*.csv` | `src/evaluate.py` |
+| Phụ lục A (Đối chiếu tính tay B7.1–B7.3) | `results/tables/appendix_a_hand_calc.csv` | `src/hand_calc.py` |

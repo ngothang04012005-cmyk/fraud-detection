@@ -1,45 +1,22 @@
-# Task 4 — Tạ Huy Hoàng (TV4: Khối E & G — Mô hình Chương 4, Đánh giá & Kiểm thử)
+# Task 4 — Tạ Huy Hoàng (TV4: Tính tay `B7`, Yêu cầu riêng `B8 R1–R4`, Tổng hợp `B9`)
 
-- **Vai trò:** Phụ trách xây dựng mô hình phân lớp/dự đoán Chương 4 (Khối E) và đánh giá, bảng ca kiểm thử, phân tích lỗi (Khối G) cho học phần **Phân tích và trực quan hóa dữ liệu (`004759`)**.
-- **Nhánh Git đề xuất:** `feat/tv4-khoi-e-g`
+- **Hồ sơ:** `HMNC_BCCD_N19_De1` (`G = 19`, `SEED = 2045`)
+- **Module phụ trách:** [`src/hand_calc.py`](../src/hand_calc.py), [`src/evaluate.py`](../src/evaluate.py), [`tests/test_core_algorithms.py`](../tests/test_core_algorithms.py)
 
----
+## Đầu việc chi tiết
 
-## Phần A — Khối E: Mô hình Chương 4 (`src/05_models.py`, Tuần 3)
+### 1. B7 — Tính tay đối chiếu với mã cho Phụ lục A (`src/hand_calc.py`)
+- [ ] Chạy `select_hand_calc_indices(y_train, seed=2045)` để cố định **6 mẫu riêng của nhóm N19** (3 mẫu gian lận `+1`, 3 mẫu hợp lệ `-1` xen kẽ, dùng 2 đặc trưng có tiêu chí Fisher lớn nhất chuẩn hóa z-score trên `train`); làm tròn 4 chữ số thập phân, sai khác với mã $\le 10^{-4}$.
+- [ ] **B7.1:** Trình bày tính tay từng bước + viết mã đối chiếu: (a) 1 bước GD theo lô hồi quy logistic không chính quy hóa ($\tilde{w}^{(0)}=0, \eta=0,1$); (b) 1 epoch PLA ($\tilde{w}^{(0)}=0$) ghi rõ $g, y\cdot g$, cập nhật hay không.
+- [ ] **B7.2:** 1 bước lan truyền thuận/ngược cho mạng `2–2–1` (sigmoid ở tầng ẩn & ra, BCE, $\eta=0,5$, đúng ma trận khởi tạo đề bài) trên mẫu thứ nhất + kiểm chứng $\ge 1$ đạo hàm bằng sai phân hữu hạn.
+- [ ] **B7.3:** PCA (trị riêng, véc tơ riêng đơn vị chuẩn dấu, tọa độ chiếu mẫu 1) và LDA 2 lớp trên cùng 6 mẫu.
 
-### Đầu vào
-- Dữ liệu đã chuẩn bị từ TV2 trong `data/clean/`
+### 2. B8 — Bốn yêu cầu riêng R1–R4 của Đề 1 (`src/evaluate.py`)
+- [ ] **R1:** Vẽ đường cong `Precision–Recall` và `ROC` của mọi mô hình trên cùng 1 hình; báo cáo `AP`, `ROC-AUC`, `Precision/Recall` khi cảnh báo `0,1%`, `0,5%`, `1%` giao dịch điểm cao nhất; giải thích vì sao `ROC-AUC` cao khi `AP` thấp.
+- [ ] **R2:** Tính ngưỡng theo chi phí phụ thuộc số tiền: $\text{Chi phí}(\tau) = \sum \text{Amount}_{\text{FN}} + c \times N_{\text{cảnh báo}}$ với $c \in \{2, 5, 10\}$; chọn $\tau^*$ trên `val`, báo cáo trên `test`; so sánh $\tau = 0,5$ và ngưỡng max-F1.
+- [ ] **R3:** So sánh $\ge 3$ cách xử lý mất cân bằng (trọng số lớp BCE, undersampling tỉ lệ $\beta$, SMOTE/oversampling chỉ trên `train`); với undersampling phải hiệu chỉnh xác suất theo Dal Pozzolo [4] $p = \beta p_s / (\beta p_s - p_s + 1)$, vẽ reliability diagram và tính điểm Brier trước/sau hiệu chỉnh.
+- [ ] **R4:** Phát hiện bất thường bằng PCA (học chỉ trên giao dịch hợp lệ của `train`, tính $T^2$ Hotelling & SPE $Q$ trên `test`, so sánh `AP` và `Recall@1%` với mô hình có giám sát); vẽ đường `AP` của MLP theo tỉ lệ nhãn gian lận (`10%`, `25%`, `50%`, `100%`, lặp $\ge 5$ hạt giống).
 
-### Đầu việc chi tiết
-- [ ] **Cài đặt tối thiểu 2 mô hình đã học ở Chương 4:**
-  - Ví dụ: **Cây quyết định (`DecisionTreeClassifier`)**, **Random Forest (`RandomForestClassifier`)** (có thể bổ sung `LogisticRegression` hoặc mô hình hồi quy/phân lớp phù hợp bài toán).
-- [ ] **Chia tập hợp lý & Điều chỉnh tham số:**
-  - Đảm bảo tách tập huấn luyện và kiểm tra hợp lý, không rò rỉ dữ liệu.
-  - Điều chỉnh ít nhất **1 siêu tham số** (ví dụ `max_depth`, `n_estimators`, `min_samples_split`) và so sánh kết quả trước/sau điều chỉnh → lưu `outputs/tables/tuning.csv`.
-- [ ] **Lưu mô hình & Dự đoán:**
-  - Lưu mô hình tốt nhất vào `outputs/models/` và kết quả dự đoán vào `outputs/tables/predictions.parquet`.
-
----
-
-## Phần B — Khối G: Đánh giá, Bảng ca kiểm thử & Phân tích lỗi (`src/06_eval.py`, Tuần 3)
-
-### Đầu vào
-- Mô hình & dự đoán từ `05_models.py` (và kết quả Khối F từ TV1)
-
-### Đầu việc chi tiết
-- [ ] **Tính độ đo đánh giá phù hợp (`outputs/tables/metrics.csv`):**
-  - Chọn độ đo phù hợp cho từng kỹ thuật (ví dụ Precision, Recall, F1, Accuracy, ma trận nhầm lẫn cho phân lớp; MAE, RMSE, $R^2$ cho dự báo; Silhouette cho phân cụm) và lập bảng so sánh các mô hình.
-- [ ] **Xây dựng bảng ca kiểm thử (`outputs/tables/test_cases.csv`):**
-  - Theo mẫu Phụ lục D trong [`docs/HO_SO_NHOM.md`](HO_SO_NHOM.md): Mã ca, Mục tiêu kiểm thử, Dữ liệu kiểm thử, Kết quả mong đợi, Kết quả thực tế, Nhận xét và điều chỉnh.
-- [ ] **Phân tích lỗi & Rà kiểm thử (`report/phan_tich_loi.md`, `tests/test_no_leakage.py`):**
-  - Phân tích các trường hợp dự đoán sai và đề xuất điều chỉnh tham số/đặc trưng để cải thiện kết quả.
-  - Hoàn thiện kiểm thử chống rò rỉ trong [`tests/test_no_leakage.py`](../tests/test_no_leakage.py).
-
----
-
-## Sản phẩm bàn giao & Tiêu chí nghiệm thu
-
-| Hạng mục | Đường dẫn sản phẩm | Tiêu chí nghiệm thu |
-| :--- | :--- | :--- |
-| Mô hình Chương 4 (Khối E) | `src/05_models.py`, `outputs/models/`, `outputs/tables/predictions.parquet`, `tuning.csv` | >= 2 mô hình Chương 4; có điều chỉnh >= 1 tham số và bảng so sánh |
-| Đánh giá & Kiểm thử (Khối G) | `src/06_eval.py`, `outputs/tables/metrics.csv`, `test_cases.csv`, `report/phan_tich_loi.md` | Có bảng ca kiểm thử đầy đủ; phân tích lỗi & đề xuất cải thiện; số liệu tái lập |
+### 3. B9 — Đánh giá tổng hợp, Bootstrap & Phân tích lỗi (`src/evaluate.py`)
+- [ ] Lập bảng tổng hợp mọi mô hình trên tập `test` (**chỉ dùng 1 lần ở cuối**) kèm mô hình cơ sở (đoán lớp đông nhất / chọn ngẫu nhiên, và mô hình tuyến tính trên biến gốc) + khoảng tin cậy **95% bootstrap ($\ge 1.000$ lần)** *(khuyến khích kiểm định ghép cặp McNemar/bootstrap `+0,25đ` Mục 6.5)*.
+- [ ] Phân tích ít nhất **10 mẫu dự đoán sai** theo nhóm nguyên nhân, hạn chế nghiên cứu, khuyến nghị triển khai/giám sát trôi dữ liệu và trả lời đủ **4 câu hỏi nghiên cứu** của Đề 1 trong phần Kết luận.
