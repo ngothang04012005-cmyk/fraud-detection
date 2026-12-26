@@ -1,0 +1,21 @@
+model,error_type,test_index,y_true,y_prob,tau_opt_c5,amount,note
+MLP (NumPy),False Negative (Bỏ sót),21247,1,0.000102,0.067954,1096.99,Thiệt hại trực tiếp bằng toàn bộ Amount do không cảnh báo.
+MLP (NumPy),False Negative (Bỏ sót),46768,1,0.005346,0.067954,634.3,Thiệt hại trực tiếp bằng toàn bộ Amount do không cảnh báo.
+MLP (NumPy),False Negative (Bỏ sót),17698,1,0.00652,0.067954,357.95,Thiệt hại trực tiếp bằng toàn bộ Amount do không cảnh báo.
+MLP (NumPy),False Negative (Bỏ sót),26138,1,0.000935,0.067954,187.11,Thiệt hại trực tiếp bằng toàn bộ Amount do không cảnh báo.
+MLP (NumPy),False Negative (Bỏ sót),52159,1,0.001098,0.067954,42.53,Thiệt hại trực tiếp bằng toàn bộ Amount do không cảnh báo.
+MLP (NumPy),False Negative (Bỏ sót),46844,1,0.000495,0.067954,19.95,Thiệt hại trực tiếp bằng toàn bộ Amount do không cảnh báo.
+MLP (NumPy),False Negative (Bỏ sót),10887,1,0.022103,0.067954,17.39,Thiệt hại trực tiếp bằng toàn bộ Amount do không cảnh báo.
+MLP (NumPy),False Negative (Bỏ sót),43448,1,0.009655,0.067954,12.31,Thiệt hại trực tiếp bằng toàn bộ Amount do không cảnh báo.
+MLP (NumPy),False Negative (Bỏ sót),26188,1,0.001774,0.067954,7.59,Thiệt hại trực tiếp bằng toàn bộ Amount do không cảnh báo.
+MLP (NumPy),False Negative (Bỏ sót),23789,1,0.01689,0.067954,3.14,Thiệt hại trực tiếp bằng toàn bộ Amount do không cảnh báo.
+MLP (NumPy),False Positive (Cảnh báo nhầm),48410,0,0.79034,0.067954,1.0,Xác suất cao nhưng nhãn thực tế hợp lệ; phát sinh chi phí xử lý c.
+MLP (NumPy),False Positive (Cảnh báo nhầm),9674,0,0.768872,0.067954,1059.28,Xác suất cao nhưng nhãn thực tế hợp lệ; phát sinh chi phí xử lý c.
+MLP (NumPy),False Positive (Cảnh báo nhầm),48444,0,0.768577,0.067954,1.99,Xác suất cao nhưng nhãn thực tế hợp lệ; phát sinh chi phí xử lý c.
+MLP (NumPy),False Positive (Cảnh báo nhầm),48546,0,0.743192,0.067954,1.99,Xác suất cao nhưng nhãn thực tế hợp lệ; phát sinh chi phí xử lý c.
+MLP (NumPy),False Positive (Cảnh báo nhầm),2712,0,0.600325,0.067954,302.65,Xác suất cao nhưng nhãn thực tế hợp lệ; phát sinh chi phí xử lý c.
+MLP (NumPy),False Positive (Cảnh báo nhầm),42673,0,0.375874,0.067954,75.79,Xác suất cao nhưng nhãn thực tế hợp lệ; phát sinh chi phí xử lý c.
+MLP (NumPy),False Positive (Cảnh báo nhầm),45306,0,0.359682,0.067954,2.0,Xác suất cao nhưng nhãn thực tế hợp lệ; phát sinh chi phí xử lý c.
+MLP (NumPy),False Positive (Cảnh báo nhầm),49604,0,0.289183,0.067954,13.91,Xác suất cao nhưng nhãn thực tế hợp lệ; phát sinh chi phí xử lý c.
+MLP (NumPy),False Positive (Cảnh báo nhầm),26832,0,0.227991,0.067954,11.32,Xác suất cao nhưng nhãn thực tế hợp lệ; phát sinh chi phí xử lý c.
+MLP (NumPy),False Positive (Cảnh báo nhầm),11847,0,0.166401,0.067954,1.0,Xác suất cao nhưng nhãn thực tế hợp lệ; phát sinh chi phí xử lý c.

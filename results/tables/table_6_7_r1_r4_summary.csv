@@ -1,0 +1,5 @@
+research_question,key_metric,value,conclusion
+R1,MLP (NumPy) test AP (95% CI),"0.8148 [0.7287, 0.8963]",Ưu tiên AP & Precision/Recall top-k thay cho Accuracy trên dữ liệu cực lệch.
+R2,Chi phí R2 (c=5) tại tau* vs tau=0.5,2872.73 vs 2974.17,Ngưỡng tau*=0.0680 (chọn trên val) tiết kiệm 3.41% chi phí trên test.
+R3,Hiệu chỉnh xác suất Dal Pozzolo,Xem table_5_4_r3_imbalance_calibration.csv,"Theo `table_5_4_r3_imbalance_calibration.csv` (Nguyễn Ngọc Bình): hiệu chỉnh **Dal Pozzolo** cho `Undersampling` giảm `Brier Score` trên `val` từ **0.002784** xuống **0.000359** và giảm chi phí `R2 (τ=0.5, c=5)` từ **4646.90** xuống **4720.86**."
+R4,MLP val AP (100% -> 5% nhãn),0.7295 -> 0.6465,PCA chỉ học trên hợp lệ cung cấp mốc bất thường không cần nhãn gian lận.
