@@ -1,54 +1,39 @@
-# Task 2 — Đặng Trần Hà (TV2: Dữ liệu & Đặc trưng)
+# Task 2 — Đặng Trần Hà (TV2: Khối B — Dữ liệu & Tiền xử lý)
 
-- **Vai trò:** Phụ trách khảo sát, làm sạch dữ liệu (`tien-xu-ly`) và kỹ thuật đặc trưng + xử lý mất cân bằng (`dac-trung`).
-- **Subagent phụ trách:** [`.claude/agents/tien-xu-ly.md`](../.claude/agents/tien-xu-ly.md), [`.claude/agents/dac-trung.md`](../.claude/agents/dac-trung.md)
-- **Nhánh Git đề xuất:** `feat/tv2-tien-xu-ly`, `feat/tv2-dac-trung`
-- **Thước đo bắt buộc:** Đọc [`CLAUDE.md`](../CLAUDE.md) trước khi code. Tuyệt đối không sửa `data/raw/*.csv`; mọi số liệu sinh từ mã; `random_state=42`.
+- **Vai trò:** Phụ trách thu thập, mô tả dữ liệu, làm sạch và chuẩn bị thuộc tính (Khối B) cho học phần **Phân tích và trực quan hóa dữ liệu (`004759`)**.
+- **Nhánh Git đề xuất:** `feat/tv2-khoi-b`
 
 ---
 
-## Phần A — Công việc `tien-xu-ly` (Tuần 1–2)
+## Phần A — Làm sạch & Từ điển dữ liệu (`src/01_clean.py`, Tuần 1–2)
 
 ### Đầu vào
-- `data/raw/fraudTrain.csv`, `data/raw/fraudTest.csv` (chỉ đọc)
+- Tệp dữ liệu gốc trong `data/raw/` (chỉ đọc, không sửa đổi tệp gốc)
 
 ### Đầu việc chi tiết
-- [x] **Kiểm tra schema & Lập từ điển dữ liệu (`src/01_clean.py`):**
-  - Kiểm tra tên cột thực tế trong `fraudTrain.csv` và `fraudTest.csv` trước khi viết mã.
-  - Lập từ điển dữ liệu, phân loại thang đo (định danh, thứ bậc, khoảng, tỷ lệ) và thống kê mô tả → xuất `outputs/tables/data_dictionary.csv`.
-- [x ] **Kiểm tra chất lượng & Làm sạch:**
-  - Kiểm tra giá trị thiếu (missing), bản ghi trùng lặp (`trans_num`), ngoại lai (IQR) và giá trị vô lý (ví dụ tọa độ ngoài dải, `amt <= 0`, ngày sinh không hợp lệ).
-  - Ghi nhận bảng thống kê số dòng/cột **trước và sau** làm sạch.
-  - **Quy tắc quan trọng:** **Không tự ý xóa ngoại lai số tiền (`amt`)** vì giao dịch có số tiền lớn rất có thể là gian lận thật.
-- [ x] **Xuất dữ liệu sạch:**
-  - Chuyển kiểu thời gian (`trans_date_trans_time`), sắp xếp tăng dần theo thời gian và lưu dạng Parquet tại `data/clean/train.parquet` và `data/clean/test.parquet`.
+- [ ] **Từ điển dữ liệu & Thống kê mô tả:**
+  - Lập từ điển dữ liệu, phân loại thang đo (định danh, thứ bậc, khoảng, tỷ lệ) và thống kê mô tả → `outputs/tables/data_dictionary.csv`.
+- [ ] **Làm sạch dữ liệu:**
+  - Kiểm tra giá trị thiếu, ngoại lai, trùng lặp và giá trị không nhất quán.
+  - Xuất bảng thống kê số liệu **trước và sau** làm sạch → `outputs/tables/cleaning_summary.csv`.
+- [ ] **Lưu dữ liệu sạch:**
+  - Lưu dữ liệu đã làm sạch ra tệp riêng dạng Parquet trong `data/clean/`.
 
 ---
 
-## Phần B — Công việc `dac-trung` (Tuần 2)
+## Phần B — Chuyển hóa, Chuẩn hóa & Giảm chiều (`src/02_features.py`, Tuần 2)
 
 ### Đầu vào
-- `data/clean/train.parquet`, `data/clean/test.parquet`
+- Dữ liệu sạch trong `data/clean/`
 
 ### Đầu việc chi tiết
-- [ x] **Chia tập theo thời gian (Anti-Leakage):**
-  - Tách `fraudTrain` thành `train` và `validation` (lấy phần cuối theo thời gian), giữ `fraudTest` làm `test`.
-- [ x] **Tạo đặc trưng tĩnh & không gian:**
-  - Giờ giao dịch, thứ trong tuần, tuổi chủ thẻ (tính tại thời điểm giao dịch từ `dob`), `log(amt)`.
-  - Khoảng cách địa lý (Haversine) giữa vị trí chủ thẻ (`lat`, `long`) và cửa hàng (`merch_lat`, `merch_long`).
-- [ x] **Tạo đặc trưng chuỗi thời gian theo từng thẻ (`cc_num`) — chỉ dùng quá khứ:**
-  - Số giao dịch trong `1h` và `24h` **trước** giao dịch đang xét.
-  - Tổng số tiền trong `1h` và `24h` **trước** giao dịch đang xét.
-  - Tỷ lệ số tiền giao dịch hiện tại so với trung bình quá khứ của chính thẻ đó.
-  - **Lưu ý:** Không bao gồm giao dịch hiện tại hay tương lai trong cửa sổ tính.
-- [x ] **Biến đổi & Chọn lọc đặc trưng:**
-  - Mã hóa biến phân loại, chuẩn hóa (`scaler`), chọn thuộc tính hoặc PCA (**chỉ fit trên `train`**, sau đó transform sang `val` và `test`).
-  - **Không dùng** họ tên (`first`, `last`), địa chỉ (`street`), `trans_num` làm đặc trưng đầu vào mô hình.
-- [ x] **Xử lý mất cân bằng lớp:**
-  - Viết các hàm `class_weight`, `undersampling`, `SMOTE` (`random_state=42`) **chỉ áp dụng trên tập `train`**.
-- [ x] **Xuất dữ liệu đặc trưng & Kiểm thử rò rỉ:**
-  - Lưu `data/clean/train_feat.parquet`, `data/clean/val_feat.parquet`, `data/clean/test_feat.parquet`.
-  - Bổ sung kiểm thử trong [`tests/test_no_leakage.py`](../tests/test_no_leakage.py) chứng minh đặc trưng không dùng dữ liệu tương lai.
+- [ ] **Chia tập huấn luyện và kiểm tra hợp lý:**
+  - Chia theo thứ tự thời gian (nếu bài toán chuỗi thời gian) hoặc chia phân tầng (nếu phân lớp), không làm rò rỉ dữ liệu.
+- [ ] **Tích hợp & Chuyển hóa dữ liệu:**
+  - Thực hiện ít nhất một phép tích hợp hoặc chuyển hóa (chuẩn hóa, rời rạc hóa, mã hóa thuộc tính phân loại).
+- [ ] **Giảm chiều hoặc Chọn thuộc tính:**
+  - Thực hiện chọn thuộc tính hoặc giảm chiều (PCA), chỉ fit tham số trên tập huấn luyện rồi biến đổi sang tập kiểm tra.
+  - Lưu bộ dữ liệu sau biến đổi vào `data/clean/` và bảng tóm tắt tại `outputs/tables/feature_selection_summary.csv`.
 
 ---
 
@@ -56,10 +41,5 @@
 
 | Hạng mục | Đường dẫn sản phẩm | Tiêu chí nghiệm thu |
 | :--- | :--- | :--- |
-| Làm sạch & Từ điển | `src/01_clean.py`, `data/clean/{train,test}.parquet`, `outputs/tables/data_dictionary.csv` | Chạy lại từ dữ liệu gốc không lỗi; bảng trước/sau khớp số dòng |
-| Đặc trưng & Mất cân bằng | `src/02_features.py`, `data/clean/{train,val,test}_feat.parquet`, `tests/test_no_leakage.py` | Có unit test chứng minh không rò rỉ dữ liệu tương lai và scaler chỉ fit trên `train` |
-
-## Chuẩn bị vấn đáp (gợi ý)
-1. Tại sao không dùng IQR để xóa các giao dịch có `amt` quá cao trong bài toán gian lận?
-2. Làm thế nào để tính rolling 1h/24h mà không bị rò rỉ dữ liệu tương lai hoặc chính giao dịch hiện tại?
-3. Vì sao chỉ được áp dụng SMOTE/undersampling trên tập `train` mà không làm trước khi chia `train/val`?
+| Làm sạch & Từ điển | `src/01_clean.py`, `data/clean/*.parquet`, `outputs/tables/data_dictionary.csv`, `cleaning_summary.csv` | Chạy lại từ dữ liệu gốc không lỗi; có số liệu trước và sau |
+| Chuyển hóa & Giảm chiều | `src/02_features.py`, `data/clean/{train,test}_features.parquet`, `feature_selection_summary.csv` | Phép chuẩn hóa/PCA chỉ fit trên tập huấn luyện |

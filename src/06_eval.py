@@ -1,7 +1,10 @@
-"""TV4 (Tạ Huy Hoàng) — Agent `danh-gia-kiem-thu`: Đánh giá mô hình, kiểm thử và phân tích lỗi.
+"""TV4 (Tạ Huy Hoàng) — Khối G: Đánh giá mô hình, bảng ca kiểm thử và phân tích lỗi (004759).
 
-Sản phẩm: src/06_eval.py, outputs/tables/metrics.csv, outputs/tables/test_cases.csv, report/phan_tich_loi.md.
-Nguyên tắc: Kết quả chạy lại phải tái lập (random_state=42); chỉ báo lỗi, không tự sửa mã người khác.
+Sản phẩm dự kiến:
+    - src/06_eval.py
+    - outputs/tables/metrics.csv
+    - outputs/tables/test_cases.csv (mã ca, mục tiêu, dữ liệu kiểm thử, mong đợi, thực tế, nhận xét)
+    - report/phan_tich_loi.md
 """
 
 from __future__ import annotations
@@ -11,27 +14,24 @@ import numpy as np
 from src.utils import ensure_dirs, load_config, resolve_path
 
 
-def compute_classification_metrics(
-    y_true: np.ndarray, y_score: np.ndarray, threshold: float
-) -> dict[str, float]:
-    """Tính Precision, Recall, F1, ROC-AUC, PR-AUC và thống kê ma trận nhầm lẫn."""
-    # TODO (Tạ Huy Hoàng): Tính đầy đủ các chỉ số chuẩn cho dữ liệu mất cân bằng.
-    raise NotImplementedError("TODO (TV4 - Tạ Huy Hoàng): Triển khai compute_classification_metrics.")
+def compute_evaluation_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
+    """Tính các độ đo đánh giá phù hợp cho kỹ thuật đã chọn."""
+    # TODO (Tạ Huy Hoàng): Tính Accuracy/Precision/Recall/F1 hoặc MAE/RMSE/R2/Silhouette tùy bài toán.
+    raise NotImplementedError("TODO (TV4 - Tạ Huy Hoàng): Triển khai compute_evaluation_metrics.")
 
 
-def build_error_and_test_report() -> None:
-    """Tạo bảng ca kiểm thử (test_cases.csv) và thống kê ca bỏ sót (FN) / cảnh báo nhầm (FP)."""
-    # TODO (Tạ Huy Hoàng): Xuất outputs/tables/metrics.csv, test_cases.csv và dữ liệu cho report/phan_tich_loi.md.
-    raise NotImplementedError("TODO (TV4 - Tạ Huy Hoàng): Triển khai build_error_and_test_report.")
+def build_test_cases_table() -> None:
+    """Xây dựng bảng ca kiểm thử (outputs/tables/test_cases.csv) và phân tích lỗi để đề xuất điều chỉnh."""
+    # TODO (Tạ Huy Hoàng): Lưu bảng ca kiểm thử theo mẫu Phụ lục D.
+    raise NotImplementedError("TODO (TV4 - Tạ Huy Hoàng): Triển khai build_test_cases_table.")
 
 
 def main() -> None:
-    """Đọc predictions.parquet và xuất các bảng đánh giá vào outputs/tables/."""
+    """Tổng hợp độ đo, bảng ca kiểm thử và phân tích lỗi vào outputs/tables/."""
     config = load_config()
     ensure_dirs(config)
     _ = resolve_path(config["paths"]["tables_dir"])
-    # TODO (Tạ Huy Hoàng): Đánh giá trên validation và kiểm thử cuối cùng trên test.
-    print("TODO (TV4 - Tạ Huy Hoàng): Hoàn thiện pipeline 06_eval.py")
+    print("TODO (TV4 - Tạ Huy Hoàng): Hoàn thiện pipeline 06_eval.py sau khi có mô hình.")
 
 
 if __name__ == "__main__":

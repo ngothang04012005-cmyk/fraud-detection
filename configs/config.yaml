@@ -1,13 +1,14 @@
-# Cấu hình trung tâm cho đồ án Phát hiện giao dịch gian lận thẻ tín dụng
-# Dùng chung cho: Phân tích và trực quan hóa dữ liệu (004759) & Học máy nâng cao
+# Cấu hình trung tâm cho đồ án Phân tích và trực quan hóa dữ liệu (004759)
+# TODO: Cập nhật tên tệp dữ liệu và các cột sau khi giảng viên duyệt đề tài
 
 project:
-  name: fraud-detection
+  name: phan-tich-truc-quan-hoa-004759
+  course_code: "004759"
   seed: 42
 
 paths:
-  raw_train: data/raw/fraudTrain.csv
-  raw_test: data/raw/fraudTest.csv
+  raw_dir: data/raw
+  raw_file: null
   clean_dir: data/clean
   figures_dir: outputs/figures
   tables_dir: outputs/tables
@@ -15,55 +16,37 @@ paths:
   report_dir: report
 
 data:
-  target_col: is_fraud
-  time_col: trans_date_trans_time
-  unix_time_col: unix_time
-  tx_id_col: trans_num
-  card_col: cc_num
-  merchant_col: merchant
-  amount_col: amt
-  # Không dùng tên, địa chỉ, trans_num làm đặc trưng (CLAUDE.md)
-  forbidden_feature_cols:
-    - trans_num
-    - first
-    - last
-    - street
-    - is_fraud
-  drop_cols:
-    - "Unnamed: 0"
+  target_col: null
+  time_col: null
+  id_cols: []
+  drop_cols: []
 
 split:
-  strategy: temporal
-  # fraudTrain = train + validation (phần cuối), fraudTest = test
-  # TODO: Chốt val_split_date cụ thể dựa trên khám phá dòng thời gian ở EDA
-  val_split_date: null
+  # Chọn chiến lược chia hợp lý theo bài toán (stratified hoặc temporal khi có chuỗi thời gian)
+  strategy: temporal_or_stratified
+  test_ratio: 0.2
   val_ratio: 0.2
 
 features:
-  rolling_windows_hours: [1, 24]
-  use_geo_distance: true
-  use_cyclical_time: true
+  scale_numeric: true
+  use_pca: false
 
 rules:
-  # Khai phá luật kết hợp (FP-growth / Apriori qua mlxtend, chỉ tính trên train)
+  # Khối D: Khai phá tập mục thường xuyên & luật kết hợp (Apriori / FP-growth)
   algorithm: fpgrowth
-  min_support: 0.001
-  min_confidence: 0.1
-  min_lift: 1.5
+  min_support: 0.01
+  min_confidence: 0.5
+  min_lift: 1.2
 
 models:
-  primary_metric: pr_auc
-  baseline_rule: amount_threshold
+  # Khối E: Ít nhất 2 mô hình Chương 4 (ví dụ: Cây quyết định, Random Forest, Logistic Regression)
   candidates:
-    - logreg
     - decision_tree
     - random_forest
-    - xgboost
-    - isolation_forest
+    - logistic_regression
 
-graph:
-  # Đồ thị có hướng từ thẻ (cc_num) đến cửa hàng (merchant), chỉ tính từ quá khứ
-  directed: true
-  source_col: cc_num
-  target_col: merchant
-  fit_on_train_only: true
+block_f:
+  # Khối F: Phân cụm (k-means / phân cấp) hoặc Chuỗi thời gian (thay thế đồ thị, chờ giảng viên duyệt)
+  method: clustering_or_time_series
+  n_clusters: 4
+  rolling_window: 7

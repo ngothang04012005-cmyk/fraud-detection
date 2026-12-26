@@ -1,57 +1,50 @@
-# Đồ án: Phát hiện giao dịch gian lận thẻ tín dụng
+# Đồ án Báo cáo Chuyên đề — Phân tích và Trực quan hóa Dữ liệu (004759)
 
-Dự án dùng chung cho 2 học phần:
-- **Phân tích và trực quan hóa dữ liệu (004759)**
-- **Học máy nâng cao**
-
-Bộ dữ liệu sử dụng: Kaggle *Credit Card Transactions Fraud Detection* (Sparkov, dữ liệu mô phỏng: `fraudTrain.csv`, `fraudTest.csv`, nhãn mục tiêu `is_fraud`).
+Dự án thực hiện trọn vẹn 8 khối nội dung (Khối A–H) theo đề cương học phần **Phân tích và trực quan hóa dữ liệu (`004759`)**, tập trung vào các kỹ thuật cốt lõi của học phần: tiền xử lý dữ liệu, trực quan hóa ít nhất 8 biểu đồ (4 nhóm), luật kết hợp & tương quan, ít nhất 2 mô hình Chương 4 (ví dụ Cây quyết định, Random Forest), phân cụm hoặc chuỗi thời gian (Khối F, chờ giảng viên duyệt), kiểm thử & hồ sơ làm việc nhóm.
 
 ## Thành viên nhóm (4 thành viên)
 
-| Thành viên | Họ và tên | Vai trò chính | Module phụ trách |
+| Thành viên | Họ và tên | Vai trò chính | Khối & Module phụ trách |
 | :--- | :--- | :--- | :--- |
-| **TV1** | **Ngô Văn Thắng** | Nhóm trưởng, Đồ thị & Tổng hợp báo cáo | `src/07_graph.py`, `src/utils.py`, `app/streamlit_app.py`, `report/`, `docs/` |
-| **TV2** | **Đặng Trần Hà** | Tiền xử lý dữ liệu & Kỹ thuật đặc trưng | `src/01_clean.py`, `src/02_features.py` |
-| **TV3** | **Nguyễn Ngọc Bình** | Trực quan hóa & Luật kết hợp | `notebooks/eda.ipynb`, `src/03_plots.py`, `src/04_rules.py` |
-| **TV4** | **Tạ Huy Hoàng** | Mô hình phân lớp, Đánh giá & Kiểm thử | `src/05_models.py`, `src/06_eval.py`, `tests/test_no_leakage.py` |
+| **TV1** | **Ngô Văn Thắng** | Nhóm trưởng, Khối A, F & H | `src/utils.py`, `src/07_cluster_or_ts.py`, `app/streamlit_app.py`, `docs/`, `report/` |
+| **TV2** | **Đặng Trần Hà** | Khối B — Dữ liệu & Tiền xử lý | `src/01_clean.py`, `src/02_features.py` |
+| **TV3** | **Nguyễn Ngọc Bình** | Khối C & D — Trực quan hóa & Luật kết hợp | `notebooks/eda.ipynb`, `src/03_plots.py`, `src/04_rules.py` |
+| **TV4** | **Tạ Huy Hoàng** | Khối E & G — Mô hình Chương 4 & Kiểm thử | `src/05_models.py`, `src/06_eval.py`, `tests/test_no_leakage.py` |
 
-Chi tiết đầu việc, sản phẩm và tiêu chí nghiệm thu của 4 thành viên xem trong thư mục [`docs/`](docs/) (`TASK_TV1`–`TASK_TV4`). Quy tắc chung xem tại [`CLAUDE.md`](CLAUDE.md).
+Chi tiết phân công xem tại [`docs/`](docs/) và hồ sơ nhóm tại [`docs/HO_SO_NHOM.md`](docs/HO_SO_NHOM.md).
 
 ## Cấu trúc thư mục
 
 ```text
-fraud-detection/
 ├── README.md                 # Hướng dẫn cài đặt và chạy
-├── CLAUDE.md                 # Quy tắc chung cho các agent
-├── requirements.txt          # Thư viện Python
-├── .gitignore                # Bỏ qua data/, outputs/models/, *.parquet
-├── .claude/agents/           # 8 subagent (tien-xu-ly, dac-trung, truc-quan-hoa, luat-ket-hop, phan-lop, danh-gia-kiem-thu, do-thi, bao-cao)
+├── requirements.txt          # Thư viện Python cho học phần 004759
+├── .gitignore                # Bỏ qua data/, outputs/models/, *.parquet, .venv/
 ├── configs/
-│   └── config.yaml           # Đường dẫn, mốc chia, tham số
+│   └── config.yaml           # Đường dẫn, tham số chia tập và thuật toán
 ├── data/
-│   ├── raw/                  # fraudTrain.csv, fraudTest.csv (không sửa)
-│   └── clean/                # {train,test}.parquet, {train,val,test}_feat.parquet
+│   ├── raw/                  # Dữ liệu gốc (chỉ đọc, không sửa)
+│   └── clean/                # Dữ liệu đã làm sạch & biến đổi (.parquet)
 ├── notebooks/
-│   └── eda.ipynb             # Khám phá, thử nghiệm
+│   └── eda.ipynb             # Khám phá và thử nghiệm dữ liệu
 ├── src/
 │   ├── utils.py              # Đọc config, hàm dùng chung
-│   ├── 01_clean.py           # TV2 (Đặng Trần Hà)
-│   ├── 02_features.py        # TV2 (Đặng Trần Hà)
-│   ├── 03_plots.py           # TV3 (Nguyễn Ngọc Bình)
-│   ├── 04_rules.py           # TV3 (Nguyễn Ngọc Bình)
-│   ├── 05_models.py          # TV4 (Tạ Huy Hoàng)
-│   ├── 06_eval.py            # TV4 (Tạ Huy Hoàng)
-│   └── 07_graph.py           # TV1 (Ngô Văn Thắng)
+│   ├── 01_clean.py           # Khối B: Làm sạch & từ điển dữ liệu (TV2)
+│   ├── 02_features.py        # Khối B: Chuyển hóa, chuẩn hóa, chọn thuộc tính/PCA (TV2)
+│   ├── 03_plots.py           # Khối C: Ít nhất 8 biểu đồ (4 nhóm) (TV3)
+│   ├── 04_rules.py           # Khối D: Apriori / FP-growth & tương quan (TV3)
+│   ├── 05_models.py          # Khối E: Mô hình Chương 4 (Decision Tree, Random Forest...) (TV4)
+│   ├── 06_eval.py            # Khối G: Độ đo, bảng ca kiểm thử, phân tích lỗi (TV4)
+│   └── 07_cluster_or_ts.py   # Khối F: Phân cụm hoặc chuỗi thời gian (TV1)
 ├── tests/
-│   └── test_no_leakage.py    # Kiểm tra rò rỉ dữ liệu
+│   └── test_no_leakage.py    # Kiểm tra cấu hình và chống rò rỉ dữ liệu
 ├── app/
-│   └── streamlit_app.py      # Demo Streamlit
+│   └── streamlit_app.py      # Demo chạy được (Khối H)
 ├── outputs/
-│   ├── figures/
-│   ├── tables/
-│   └── models/
-├── report/                   # Báo cáo, slide
-└── docs/                     # 4 file task chi tiết cho 4 thành viên (TASK_TV1..TV4)
+│   ├── figures/              # Biểu đồ xuất ra (.png)
+│   ├── tables/               # Bảng thống kê, luật, metrics, ca kiểm thử (.csv)
+│   └── models/               # Mô hình đã huấn luyện (bị .gitignore)
+├── report/                   # Báo cáo thuyết minh (20–30 trang), slide (10–12 trang)
+└── docs/                     # Hồ sơ nhóm (Phụ lục A–D) và 4 task thành viên
 ```
 
 ## Cài đặt môi trường
@@ -66,19 +59,19 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## Dữ liệu và Quy trình chạy
+## Quy trình chạy (sau khi chốt dữ liệu với giảng viên)
 
-1. Đặt `fraudTrain.csv` và `fraudTest.csv` vào `data/raw/` (tuyệt đối không sửa tệp gốc).
-2. Chạy lần lượt các bước khi nhóm hoàn thiện mã nguồn:
+1. Đặt tệp dữ liệu gốc đã được duyệt vào `data/raw/` và khai báo tên tệp, cột mục tiêu trong `configs/config.yaml`.
+2. Chạy lần lượt các bước:
 
 ```bash
-python -m src.01_clean      # TV2: Làm sạch -> data/clean/{train,test}.parquet, data_dictionary.csv
-python -m src.02_features   # TV2: Đặc trưng -> data/clean/{train,val,test}_feat.parquet
-python -m src.03_plots      # TV3: Xuất tối thiểu 8 biểu đồ -> outputs/figures/*.png
-python -m src.04_rules      # TV3: Luật kết hợp -> outputs/tables/rules.csv
-python -m src.07_graph      # TV1: Đồ thị thẻ-cửa hàng -> outputs/tables/graph_features.parquet
-python -m src.05_models     # TV4: Huấn luyện mô hình -> outputs/models/, predictions.parquet, tuning.csv
-python -m src.06_eval       # TV4: Đánh giá -> outputs/tables/metrics.csv, test_cases.csv
+python -m src.01_clean          # Khối B: Làm sạch & từ điển dữ liệu (TV2)
+python -m src.02_features       # Khối B: Chuyển hóa, chuẩn hóa, chọn thuộc tính (TV2)
+python -m src.03_plots          # Khối C: Sinh >= 8 biểu đồ thuộc 4 nhóm (TV3)
+python -m src.04_rules          # Khối D: Luật kết hợp & ma trận tương quan (TV3)
+python -m src.05_models         # Khối E: Mô hình Chương 4 & tinh chỉnh tham số (TV4)
+python -m src.07_cluster_or_ts  # Khối F: Phân cụm hoặc chuỗi thời gian (TV1)
+python -m src.06_eval           # Khối G: Đánh giá, bảng ca kiểm thử & phân tích lỗi (TV4)
 
 pytest -v tests/test_no_leakage.py
 streamlit run app/streamlit_app.py
