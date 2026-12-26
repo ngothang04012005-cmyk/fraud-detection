@@ -8,14 +8,14 @@
 
 ## 1. Danh sách đầu việc kỹ thuật
 
-- [ ] **[Mới]** Tự cài đặt **PLA** (Perceptron Learning Algorithm) và **Pocket Algorithm** bằng NumPy thuần trong `src/perceptron.py` (cập nhật theo từng mẫu vi phạm, lưu lại trọng số có số lỗi nhỏ nhất hoặc tổn thất có trọng số tốt nhất trong Pocket).
-- [ ] **[Mới]** Theo dõi và vẽ biểu đồ **số lỗi phân loại theo epoch** trên ít nhất **5 hạt giống ngẫu nhiên** (bắt nguồn xác định từ `SEED = 2045`); thực nghiệm thay đổi tốc độ học `eta` để chứng minh tính **bất biến của PLA theo `eta`** khi khởi tạo trọng số `0`.
-- [ ] **[Mới]** Kiểm tra tính **khả tách tuyến tính** của dữ liệu bằng quy hoạch tuyến tính (`scipy.optimize.linprog` hoặc bài toán khả thi trực tiếp trên không gian chuẩn hóa và 2D).
-- [ ] **[Mới]** So sánh định lượng **PLA/Pocket** với **Hồi quy Logistic** (Task 1) và **MLP** (Task 3) trên tập `val`; vẽ biểu đồ **vùng quyết định 2D** (decision boundary) trên cặp đặc trưng mạnh nhất hoặc không gian chiếu 2D của các mô hình.
-- [ ] **[Mới]** Phân tích đặc trưng gốc trong `src/features.py`: tính **chỉ số Fisher (Fisher score)** trên `train` cho 30 đặc trưng gốc (cần nhất quán top-2 Fisher `z-score` với `src/hand_calc.py`), ma trận tương quan với `Class`, và **kiểm chứng tính trực giao của `V1`–`V28`** (kiểm tra kỳ vọng và độ lệch ma trận tương quan trên `train` so với ma trận đơn vị).
-- [ ] **[Mới]** Tạo ít nhất **5 đặc trưng mới** hợp lệ (chỉ khớp tham số/phân vị trên `train`, không rò rỉ `val`/`test`), ví dụ: `log1p(Amount)`, giờ trong ngày / biến đổi chu kỳ `sin`/`cos` từ `Time`, chuẩn L2 các đặc trưng `V` có Fisher cao nhất, tỉ số `Amount` trên `median`/`IQR` của `train`, tương tác các biến nổi bật.
-- [ ] **[Mới]** Tự cài đặt `NumpyPCA` và `NumpyLDA` hoàn toàn bằng NumPy thuần trong `src/features.py`: PCA căn tâm theo `mean_train` và phân rã hiệp phương sai `(n-1)` / SVD; LDA tính ma trận phân tán nội lớp `S_W`, liên lớp `S_B` với chính quy hóa nhẹ tránh suy biến; đối chứng trị riêng PCA với `sklearn.decomposition.PCA`.
-- [ ] **[Mới]** Chọn lọc đặc trưng (ví dụ top-k theo Fisher score) và chạy thực nghiệm **so sánh các bộ đặc trưng** (tập gốc, gốc + đặc trưng mới, tập con chọn lọc, tập giảm chiều PCA/LDA) kèm biểu đồ phương sai tích lũy PCA.
+- [x] **[Mới]** Tự cài đặt **PLA** (Perceptron Learning Algorithm) và **Pocket Algorithm** bằng NumPy thuần trong `src/perceptron.py` (cập nhật theo từng mẫu vi phạm, lưu lại trọng số có số lỗi nhỏ nhất hoặc tổn thất có trọng số tốt nhất trong Pocket).
+- [x] **[Mới]** Theo dõi và vẽ biểu đồ **số lỗi phân loại theo epoch** trên ít nhất **5 hạt giống ngẫu nhiên** (bắt nguồn xác định từ `SEED = 2045`); thực nghiệm thay đổi tốc độ học `eta` để chứng minh tính **bất biến của PLA theo `eta`** khi khởi tạo trọng số `0`.
+- [x] **[Mới]** Kiểm tra tính **khả tách tuyến tính** của dữ liệu bằng quy hoạch tuyến tính (`scipy.optimize.linprog` hoặc bài toán khả thi trực tiếp trên không gian chuẩn hóa và 2D).
+- [x] **[Mới]** So sánh định lượng **PLA/Pocket** với **Hồi quy Logistic** (Task 1) và **MLP** (Task 3) trên tập `val`; vẽ biểu đồ **vùng quyết định 2D** (decision boundary) trên cặp đặc trưng mạnh nhất hoặc không gian chiếu 2D của các mô hình.
+- [x] **[Mới]** Phân tích đặc trưng gốc trong `src/features.py`: tính **chỉ số Fisher (Fisher score)** trên `train` cho 30 đặc trưng gốc (cần nhất quán top-2 Fisher `z-score` với `src/hand_calc.py`), ma trận tương quan với `Class`, và **kiểm chứng tính trực giao của `V1`–`V28`** (kiểm tra kỳ vọng và độ lệch ma trận tương quan trên `train` so với ma trận đơn vị).
+- [x] **[Mới]** Tạo ít nhất **5 đặc trưng mới** hợp lệ (chỉ khớp tham số/phân vị trên `train`, không rò rỉ `val`/`test`), ví dụ: `log1p(Amount)`, giờ trong ngày / biến đổi chu kỳ `sin`/`cos` từ `Time`, chuẩn L2 các đặc trưng `V` có Fisher cao nhất, tỉ số `Amount` trên `median`/`IQR` của `train`, tương tác các biến nổi bật.
+- [x] **[Mới]** Tự cài đặt `NumpyPCA` và `NumpyLDA` hoàn toàn bằng NumPy thuần trong `src/features.py`: PCA căn tâm theo `mean_train` và phân rã hiệp phương sai `(n-1)` / SVD; LDA tính ma trận phân tán nội lớp `S_W`, liên lớp `S_B` với chính quy hóa nhẹ tránh suy biến; đối chứng trị riêng PCA với `sklearn.decomposition.PCA`.
+- [x] **[Mới]** Chọn lọc đặc trưng (ví dụ top-k theo Fisher score) và chạy thực nghiệm **so sánh các bộ đặc trưng** (tập gốc, gốc + đặc trưng mới, tập con chọn lọc, tập giảm chiều PCA/LDA) kèm biểu đồ phương sai tích lũy PCA.
 
 ---
 
