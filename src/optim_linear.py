@@ -708,7 +708,7 @@ def _run_sklearn_reference(
         p_np = predict_proba_logistic(X_va, w_np)
 
         sk_model = LogisticRegression(
-            alpha=alpha_exact,
+            C=c_equiv,
             fit_intercept=True,
             class_weight={0: 1.0, 1: pos_w},
             solver="lbfgs",
