@@ -17,7 +17,8 @@ import matplotlib
 import numpy as np
 import pandas as pd
 
-matplotlib.use("Agg")
+if "inline" not in matplotlib.get_backend().lower():
+    matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from src import DATA_DIR, DEFAULT_SEED, RESULTS_FIGURES_DIR, RESULTS_TABLES_DIR, ensure_result_dirs  # noqa: E402
